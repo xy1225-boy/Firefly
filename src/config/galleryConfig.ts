@@ -1,4 +1,5 @@
 import type { GalleryConfig } from "@/types/galleryConfig";
+import { hangzhouAutumnAlbum } from "@/config/gallery/hangzhou-autumn";
 
 // 相册配置
 export const galleryConfig: GalleryConfig = {
@@ -21,6 +22,7 @@ export const galleryConfig: GalleryConfig = {
 			description: "记录生活里的花花草草。",
 			tags: ["花花草草", "生活记录"],
 		},
+		hangzhouAutumnAlbum,
 	],
 
 	// 瀑布流最小列宽(px)，浏览器根据容器宽度自动计算列数，默认 240

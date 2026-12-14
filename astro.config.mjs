@@ -52,6 +52,10 @@ import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
 import { remarkPlantuml } from "./src/plugins/remark-plantuml.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { remarkWikiLink } from "./src/plugins/remark-wiki-link.js";
+import {
+	buildPrivateHangzhouPreview,
+	protectHangzhouAlbum,
+} from "./src/server/hangzhou-access.ts";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
 
 if (process.env.NODE_ENV === "development") {
@@ -69,6 +73,9 @@ export default defineConfig({
 	site: siteConfig.site_url,
 
 	base: "/",
+	...(buildPrivateHangzhouPreview && {
+		outDir: "../.private-gallery/hangzhou/online-build",
+	}),
 	trailingSlash: "always",
 
 	// 字体配置 - 只加载实际使用的字体，跳过未引用的以加快构建
@@ -350,8 +357,19 @@ export default defineConfig({
 		}),
 	},
 	vite: {
-		plugins: [tailwindcss()],
+		plugins: [
+			tailwindcss(),
+			{
+				name: "firefly-private-hangzhou",
+				configureServer(server) {
+					server.middlewares.use(protectHangzhouAlbum);
+				},
+			},
+		],
 		server: {
+			fs: {
+				deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.private-gallery/**"],
+			},
 			watch: {
 				ignored: ["**/package/**", "**/Firefly-docs/**"],
 			},

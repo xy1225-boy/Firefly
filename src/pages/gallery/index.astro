@@ -1,13 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
 import AlbumCard from "@/components/pages/gallery/AlbumCard.astro";
-import { galleryConfig, siteConfig } from "@/config";
+import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import "@/styles/pages/common.css";
-import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
 import "@/styles/pages/card-grid.css";
+import "@/styles/pages/common.css";
+import { getAlbumMedia, getGalleryAlbums } from "@/utils/gallery-utils";
 
 // 检查页面是否启用
 if (!siteConfig.pages.gallery) {
@@ -17,11 +17,9 @@ if (!siteConfig.pages.gallery) {
 const title = i18n(I18nKey.gallery);
 const description = i18n(I18nKey.galleryDescription);
 
-// 构建相册数据（扫描照片、获取封面）
-const albums = galleryConfig.albums.map((album) => {
-	const photos = scanAlbumPhotos(album.id);
-	const cover = getAlbumCover(album, photos);
-	return { ...album, cover, photoCount: photos.length };
+const albums = getGalleryAlbums().map((album) => {
+	const { cover, countLabel } = getAlbumMedia(album);
+	return { ...album, cover: album.requiresLocalAuth ? "" : cover, countLabel };
 });
 
 // 收集所有标签用于筛选
@@ -95,8 +93,9 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
               date={album.date}
               location={album.location}
               tags={album.tags}
-              photoCount={album.photoCount}
-              encrypted={!!album.password}
+              mediaCountLabel={album.countLabel}
+              encrypted={!!album.password || album.requiresLocalAuth}
+              requiresLocalAuth={album.requiresLocalAuth}
             />
           ))}
         </div>

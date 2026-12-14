@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { GalleryAlbum } from "@/types/config";
+import { hangzhouAlbum } from "@/config/gallery/hangzhou";
+import { galleryConfig } from "@/config/galleryConfig";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { buildPrivateHangzhouPreview, hasPrivateHangzhouAlbum } from "@/server/hangzhou-access";
+import type { GalleryAlbum, GalleryMedia } from "@/types/galleryConfig";
 import { url } from "@/utils/url-utils";
 
 function withBase(assetPath: string): string {
@@ -21,7 +26,7 @@ function withBase(assetPath: string): string {
 /**
  * 扫描相册目录中的所有图片文件
  */
-export function scanAlbumPhotos(albumId: string): string[] {
+function scanAlbumPhotos(albumId: string): string[] {
 	const dir = path.join(process.cwd(), "public", "gallery", albumId);
 	if (!fs.existsSync(dir)) return [];
 	const files = fs
@@ -50,12 +55,36 @@ export function scanAlbumPhotos(albumId: string): string[] {
 	return [...localPhotos, ...remotePhotos];
 }
 
-/**
- * 获取相册封面图
- * 优先级：手动指定 > cover.* 文件 > 第一张图片
- */
-export function getAlbumCover(album: GalleryAlbum, photos: string[]): string {
-	if (album.cover) return withBase(album.cover);
-	const coverFile = photos.find((p) => /\/cover\./i.test(p));
-	return coverFile || photos[0] || "";
+export function getGalleryAlbums(): GalleryAlbum[] {
+	if ((import.meta.env.DEV || buildPrivateHangzhouPreview) && hasPrivateHangzhouAlbum()) {
+		return [hangzhouAlbum, ...galleryConfig.albums];
+	}
+	return galleryConfig.albums;
+}
+
+export function getAlbumMedia(album: GalleryAlbum): {
+	items: GalleryMedia[];
+	cover: string;
+	countLabel: string;
+} {
+	const items: GalleryMedia[] =
+		album.media ?? scanAlbumPhotos(album.id).map((photo) => ({ photo }));
+	const photos = items.flatMap(({ photo }) => (photo ? [photo] : []));
+	const videoCount = items.filter(({ video }) => video).length;
+	const photoLabel = `${photos.length} ${i18n(I18nKey.galleryPhotos)}`;
+	const videoLabel = `${videoCount} ${i18n(I18nKey.galleryVideos)}`;
+	const countLabel = [
+		photos.length || !videoCount ? photoLabel : "",
+		videoCount ? videoLabel : "",
+	]
+		.filter(Boolean)
+		.join(" · ");
+	const cover =
+		album.cover ||
+		photos.find((photo) => /\/cover\./i.test(photo)) ||
+		photos[0] ||
+		items[0]?.thumbnail?.src ||
+		"";
+
+	return { items, cover: withBase(cover), countLabel };
 }

@@ -1,32 +1,67 @@
 ---
+import { Icon } from "astro-icon/components";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import type { GalleryMedia } from "@/types/galleryConfig";
 import { getLqipProps } from "@/utils/lqip-utils";
 
 interface Props {
-	src: string;
+	media: GalleryMedia;
 	albumId: string;
-	alt?: string;
 }
 
-const { src, albumId, alt = "" } = Astro.props;
+const { media, albumId } = Astro.props;
+const { photo, video, thumbnail } = media;
+const preview = thumbnail?.src ?? photo ?? "";
+const photoGroup = `gallery-${albumId}`;
+const videoGroup = `${photoGroup}-videos`;
+const playLabel = i18n(I18nKey.galleryPlayVideo);
 
 // LQIP 渐变占位
-const lqipProps = getLqipProps(src, undefined, true);
+const lqipProps = getLqipProps(preview, undefined, true);
 ---
 
-<div class="gallery-photo-card break-inside-avoid mb-3">
-  <div
-    data-fancybox={`gallery-${albumId}`}
-    data-src={src}
-    data-type="image"
+<div class="gallery-photo-card relative break-inside-avoid mb-3">
+  <a
+    href={photo || video}
+    data-no-swup
+    data-fancybox={photo ? photoGroup : videoGroup}
+    data-thumb-src={preview}
+    data-poster={photo ? undefined : preview}
+    data-type={photo ? "image" : "html5video"}
+    aria-label={photo ? i18n(I18nKey.galleryViewPhoto) : playLabel}
     class="block rounded-xl overflow-hidden relative group cursor-pointer"
   >
     <div class="lqip-placeholder absolute inset-0 pointer-events-none" style={lqipProps.style} aria-hidden="true"></div>
     <img
-      src={src}
-      alt={alt}
+      src={preview}
+      alt=""
+      width={thumbnail?.width}
+      height={thumbnail?.height}
       loading="lazy"
       decoding="async"
       class="w-full h-auto object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-105"
     />
-  </div>
+    {!photo && (
+      <span aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
+        <span class="rounded-full bg-black/65 p-2.5 text-xl text-white">
+          <Icon name="material-symbols:play-arrow-rounded" />
+        </span>
+      </span>
+    )}
+  </a>
+  {photo && video && (
+    <a
+      href={video}
+      data-no-swup
+      data-fancybox={videoGroup}
+      data-thumb-src={preview}
+      data-poster={preview}
+      data-type="html5video"
+      class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-black/90"
+    >
+      <Icon name="material-symbols:play-arrow-rounded" class="text-base" aria-hidden="true" />
+      {playLabel}
+    </a>
+  )}
 </div>

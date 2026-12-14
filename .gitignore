@@ -11,6 +11,10 @@ public/**/*.gif
 public/**/*.bmp
 public/**/*.avif
 
+# Private local album media and credential hash.
+.private-gallery/
+public/gallery/hangzhou/media/
+
 # generated vndb covers
 public/vndb-covers/
 

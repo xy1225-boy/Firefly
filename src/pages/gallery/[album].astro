@@ -7,7 +7,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import "@/styles/pages/gallery-album.css";
-import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getAlbumMedia, getGalleryAlbums } from "@/utils/gallery-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
 import { url } from "@/utils/url-utils";
 
@@ -17,20 +17,19 @@ if (!siteConfig.pages.gallery) {
 }
 
 export function getStaticPaths() {
-	return galleryConfig.albums.map((album) => ({
+	return getGalleryAlbums().map((album) => ({
 		params: { album: album.id },
 	}));
 }
 
 const { album: albumId } = Astro.params;
-const albumMeta = galleryConfig.albums.find((a) => a.id === albumId);
+const albumMeta = getGalleryAlbums().find((a) => a.id === albumId);
 
 if (!albumMeta) {
 	return Astro.redirect("/404/");
 }
 
-const photos = scanAlbumPhotos(albumMeta.id);
-const cover = getAlbumCover(albumMeta, photos);
+const { items, cover, countLabel } = getAlbumMedia(albumMeta);
 const columnWidth = galleryConfig.columnWidth || 240;
 
 // LQIP 渐变占位
@@ -86,7 +85,7 @@ const coverLqipProps = cover
             )}
             <span class="inline-flex items-center gap-1">
               <Icon name="material-symbols:photo-library" class="text-sm" />
-              {photos.length} {i18n(I18nKey.galleryPhotos)}
+              {countLabel}
             </span>
           </div>
           {albumMeta.tags && albumMeta.tags.length > 0 && (
@@ -130,7 +129,7 @@ const coverLqipProps = cover
               {albumMeta.location}
             </span>
           )}
-          <span>{photos.length} {i18n(I18nKey.galleryPhotos)}</span>
+          <span>{countLabel}</span>
         </div>
         {albumMeta.tags && albumMeta.tags.length > 0 && (
           <div class="flex flex-wrap gap-1.5 mt-2.5">
@@ -145,18 +144,18 @@ const coverLqipProps = cover
     )}
   </div>
 
-  <!-- 瀑布流照片网格 -->
+  <!-- 瀑布流相册 -->
   <div class="w-full rounded-(--radius-large) overflow-hidden relative mt-4">
     <div class="card-base z-10 px-6 py-6 relative w-full">
-      {photos.length > 0 ? (
+      {items.length > 0 ? (
         albumMeta.password ? (
           <EncryptedContent password={albumMeta.password} slug={albumMeta.id} hint={albumMeta.passwordHint}>
             <div
               class="gallery-masonry"
               style={`column-count: 2; column-gap: 0.75rem; --col-width: ${columnWidth}px;`}
             >
-              {photos.map((photo) => (
-                <PhotoCard src={photo} albumId={albumMeta.id} />
+              {items.map((item) => (
+                <PhotoCard media={item} albumId={albumMeta.id} />
               ))}
             </div>
           </EncryptedContent>
@@ -165,8 +164,8 @@ const coverLqipProps = cover
             class="gallery-masonry"
             style={`column-count: 2; column-gap: 0.75rem; --col-width: ${columnWidth}px;`}
           >
-            {photos.map((photo) => (
-              <PhotoCard src={photo} albumId={albumMeta.id} />
+            {items.map((item) => (
+              <PhotoCard media={item} albumId={albumMeta.id} />
             ))}
           </div>
         )

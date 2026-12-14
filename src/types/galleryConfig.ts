@@ -1,3 +1,13 @@
+type GalleryThumbnail = {
+	src: string;
+	width: number;
+	height: number;
+};
+
+export type GalleryMedia =
+	| { photo: string; video?: string; thumbnail?: GalleryThumbnail }
+	| { photo?: undefined; video: string; thumbnail: GalleryThumbnail };
+
 // 相册元信息（用户在配置文件中填写）
 export type GalleryAlbum = {
 	id: string; // URL slug + 目录名，如 "japan-2025"
@@ -7,6 +17,8 @@ export type GalleryAlbum = {
 	location?: string; // 拍摄地点
 	tags?: string[]; // 标签（用于首页筛选）
 	cover?: string; // 手动指定封面（可选，省略则自动取 cover.* 或第一张）
+	media?: GalleryMedia[]; // 可选的媒体清单，支持图床、视频和动态照片
+	requiresLocalAuth?: boolean; // 由本地预览服务校验访问
 	password?: string; // 加密密码（非空时启用加密）
 	passwordHint?: string; // 密码提示
 };
