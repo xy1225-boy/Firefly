@@ -2,7 +2,7 @@
 title: 秋日西湖：湖光、红叶与故人重逢
 published: 2026-11-30
 description: 一场关于杭州秋景的旅程，湖光如画，枫叶渐染，也意外重逢十年前的老同学。
-image: ""
+image: "./1.jpg"
 tags: [杭州, 西湖, 秋景, 红叶, 故友重逢]
 category: 旅行随笔
 draft: false

@@ -110,17 +110,21 @@ export function protectHangzhouAlbum(
 			.normalize(decodeURIComponent(rawPath).replaceAll("\\", "/"))
 			.toLowerCase();
 	} catch {
-		return end(response, 400);
+		end(response, 400);
+		return;
 	}
 
 	// Also block access through Vite's source URLs.
-	if (/(?:^|\/)\.private-gallery(?:\/|$)/.test(pathname))
-		return end(response, 404);
+	if (/(?:^|\/)\.private-gallery(?:\/|$)/.test(pathname)) {
+		end(response, 404);
+		return;
+	}
 	if (
 		pathname !== hangzhouAlbumPath &&
 		!pathname.startsWith(`${hangzhouAlbumPath}/`)
 	) {
-		return next();
+		next();
+		return;
 	}
 
 	response.setHeader("Cache-Control", "private, no-store");
@@ -134,20 +138,30 @@ export function protectHangzhouAlbum(
 	const isLocalHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(
 		request.headers.host ?? "",
 	);
-	if (!isLocal || !isLocalHost || !hasPrivateHangzhouAlbum())
-		return end(response, 404);
+	if (!isLocal || !isLocalHost || !hasPrivateHangzhouAlbum()) {
+		end(response, 404);
+		return;
+	}
 
 	if (!isAuthorized(request.headers.authorization)) {
 		response.setHeader("WWW-Authenticate", 'Basic realm="Hangzhou album"');
-		return end(response, 401);
+		end(response, 401);
+		return;
 	}
 	if (request.method !== "GET" && request.method !== "HEAD") {
 		response.setHeader("Allow", "GET, HEAD");
-		return end(response, 405);
+		end(response, 405);
+		return;
 	}
 
 	const relativePath = pathname.slice(hangzhouAlbumPath.length + 1);
-	if (relativePath === "" || relativePath === "index.html") return next();
-	if (!mediaPattern.test(relativePath)) return end(response, 404);
+	if (relativePath === "" || relativePath === "index.html") {
+		next();
+		return;
+	}
+	if (!mediaPattern.test(relativePath)) {
+		end(response, 404);
+		return;
+	}
 	void serveMedia(request, response, relativePath);
 }

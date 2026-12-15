@@ -1,5 +1,5 @@
-import type { GalleryConfig } from "@/types/galleryConfig";
 import { hangzhouAutumnAlbum } from "@/config/gallery/hangzhou-autumn";
+import type { GalleryConfig } from "@/types/galleryConfig";
 
 // 相册配置
 export const galleryConfig: GalleryConfig = {

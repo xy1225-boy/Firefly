@@ -4,7 +4,10 @@ import { hangzhouAlbum } from "@/config/gallery/hangzhou";
 import { galleryConfig } from "@/config/galleryConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { buildPrivateHangzhouPreview, hasPrivateHangzhouAlbum } from "@/server/hangzhou-access";
+import {
+	buildPrivateHangzhouPreview,
+	hasPrivateHangzhouAlbum,
+} from "@/server/hangzhou-access";
 import type { GalleryAlbum, GalleryMedia } from "@/types/galleryConfig";
 import { url } from "@/utils/url-utils";
 
@@ -56,7 +59,10 @@ function scanAlbumPhotos(albumId: string): string[] {
 }
 
 export function getGalleryAlbums(): GalleryAlbum[] {
-	if ((import.meta.env.DEV || buildPrivateHangzhouPreview) && hasPrivateHangzhouAlbum()) {
+	if (
+		(import.meta.env.DEV || buildPrivateHangzhouPreview) &&
+		hasPrivateHangzhouAlbum()
+	) {
 		return [hangzhouAlbum, ...galleryConfig.albums];
 	}
 	return galleryConfig.albums;
