@@ -36,6 +36,12 @@ slug: hangzhou-autumn-lake-reunion
 
 山水有相逢，故人亦如是。🍂
 
+## 杭州秋游视频
+
+<video controls playsinline preload="metadata" width="1280" height="720" style="width: 100%; height: auto;" aria-label="杭州秋游视频">
+  <source src="/assets/videos/hangzhou-autumn.mp4" type="video/mp4">
+  <a href="/assets/videos/hangzhou-autumn.mp4">打开杭州秋游视频</a>
+</video>
 
 ## 杭州秋景
 
