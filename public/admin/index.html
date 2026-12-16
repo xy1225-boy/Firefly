@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<meta name="referrer" content="no-referrer">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
+	<title>旭阳 · 博客后台</title>
+	<link rel="icon" href="../favicon/firefly-32.png">
+	<link rel="stylesheet" href="./admin.css">
+	<script type="module" src="./admin.js"></script>
+</head>
+<body>
+	<header class="topbar">
+		<div><span class="sun" aria-hidden="true">☀</span> 旭阳 <span class="subtitle">博客后台</span></div>
+		<a href="../">返回博客</a>
+	</header>
+	<main>
+		<section class="intro">
+			<h1>网页发布后台</h1>
+		</section>
+		<section id="sign-in" class="card sign-in">
+			<h2>连接 GitHub</h2>
+			<p>首次使用请在 GitHub 创建细粒度令牌，仓库只选 <code>Firefly</code> 和 <code>firefly-imgbed</code>，把 <strong>Contents</strong> 设为 <strong>Read and write</strong>。</p>
+			<form id="login" autocomplete="off">
+				<label>GitHub 令牌<input name="token" type="password" required spellcheck="false" autocomplete="off" placeholder="github_pat_…"></label>
+				<p class="muted">令牌只在本页内存中使用。刷新或退出后需要重新输入。</p>
+				<div class="actions">
+					<button class="primary">连接后台</button>
+					<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">创建令牌 ↗</a>
+				</div>
+			</form>
+		</section>
+		<section id="workspace" hidden>
+			<div class="toolbar">
+				<nav aria-label="后台功能">
+					<button type="button" data-screen="post" aria-pressed="true">文章</button>
+					<button type="button" data-screen="album" aria-pressed="false">相册</button>
+				</nav>
+				<div class="actions"><span id="account" class="muted"></span><button id="logout" type="button">退出</button></div>
+			</div>
+			<section id="post-panel" class="card">
+				<h2>文章</h2>
+				<label>选择文章<select id="post-picker"><option value="">新建文章</option></select></label>
+				<form id="new-post">
+					<div class="grid">
+						<label>标题<input name="title" required maxlength="160"></label>
+						<label>网址短名<input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="80" placeholder="例如 hangzhou-winter"></label>
+						<label>发布日期<input name="date" type="date" required></label>
+						<label>分类<input name="category" maxlength="60"></label>
+						<label>标签<input name="tags" placeholder="用逗号分隔"></label>
+						<label>封面地址<input name="image" placeholder="https://… 或 /assets/…"></label>
+					</div>
+					<label>摘要<input name="description" maxlength="300"></label>
+					<label>正文（Markdown）<textarea name="body" rows="13" required></textarea></label>
+					<div class="actions">
+						<button class="primary" value="publish">发布文章</button>
+						<button value="draft">保存草稿</button>
+					</div>
+					<p class="muted">草稿内容会保存到 GitHub 仓库。仓库是公开的，请勿在草稿中填写私密内容。</p>
+				</form>
+				<form id="edit-post" hidden>
+					<label>正文（Markdown）<textarea name="body" rows="18" required></textarea></label>
+					<div class="actions">
+						<button class="primary" value="save">保存更新</button>
+						<button value="publish">发布草稿</button>
+					</div>
+				</form>
+			</section>
+			<section id="album-panel" class="card" hidden>
+				<h2>相册</h2>
+				<form id="album-form">
+					<label>上传到<select name="album"><option value="">新建相册</option></select></label>
+					<div id="album-fields">
+						<div class="grid">
+							<label>相册名称<input name="name" required maxlength="100"></label>
+							<label>相册网址短名<input name="id" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="70" placeholder="例如 winter-walk"></label>
+							<label>拍摄日期<input name="date" type="date"></label>
+							<label>拍摄地点<input name="location" maxlength="120"></label>
+						</div>
+						<label>简介<input name="description" maxlength="300"></label>
+						<label>标签<input name="tags" placeholder="用逗号分隔"></label>
+					</div>
+					<label class="upload">选择照片<input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
+					<p id="selection" class="muted">支持 JPG、PNG、WebP、AVIF。每批最多 30 张，上传前会压缩为 WebP。</p>
+					<p class="muted">上传到公开图床的照片可被访问。新相册默认用第一张照片作封面。</p>
+					<button class="primary">上传并发布</button>
+				</form>
+			</section>
+		</section>
+		<div id="feedback" role="status" aria-live="polite" hidden></div>
+	</main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { hangzhouAlbum } from "@/config/gallery/hangzhou";
+import webAlbumData from "@/config/gallery/web-albums.json";
 import { galleryConfig } from "@/config/galleryConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -58,14 +59,27 @@ function scanAlbumPhotos(albumId: string): string[] {
 	return [...localPhotos, ...remotePhotos];
 }
 
+const webAlbums: GalleryAlbum[] = webAlbumData;
+
 export function getGalleryAlbums(): GalleryAlbum[] {
+	const albums = galleryConfig.albums.map((album) => {
+		if (album.password || album.requiresLocalAuth) return album;
+		const additions = webAlbums.find(({ id }) => id === album.id);
+		if (!additions?.media?.length) return album;
+		const existing =
+			album.media ?? scanAlbumPhotos(album.id).map((photo) => ({ photo }));
+		return { ...album, media: [...existing, ...additions.media] };
+	});
+	const usedIds = new Set([...albums.map(({ id }) => id), hangzhouAlbum.id]);
+	albums.push(...webAlbums.filter(({ id }) => !usedIds.has(id)));
+
 	if (
 		(import.meta.env.DEV || buildPrivateHangzhouPreview) &&
 		hasPrivateHangzhouAlbum()
 	) {
-		return [hangzhouAlbum, ...galleryConfig.albums];
+		return [hangzhouAlbum, ...albums];
 	}
-	return galleryConfig.albums;
+	return albums;
 }
 
 export function getAlbumMedia(album: GalleryAlbum): {
