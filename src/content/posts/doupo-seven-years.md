@@ -2,7 +2,7 @@
 title: 七年相伴，写于《斗破苍穹》完结之时
 published: 2026-11-22
 description: 写给陪伴我走过七年青春的《斗破苍穹》，也写给那个从中学生走到研究生阶段的自己。
-image: ""
+image: "/assets/music/cover/斗破苍穹.png"
 tags: [斗破苍穹, 动漫, 青春, 成长]
 category: 动漫随笔
 draft: false
