@@ -19,6 +19,55 @@
 
 @reference "tailwindcss";
 
+/* 白天的配色保留在 SVG 中，分享海报单独使用图标时也能正确显示。 */
+:root.dark .navbar-logo[data-icon="xuyang-sun"] {
+    & stop:first-child { stop-color: #ffdc47; }
+    & stop:last-child { stop-color: #ff9227; }
+    & .sun-face { fill: #312537; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .navbar-logo[data-icon="xuyang-sun"] {
+        animation: sun-rise 1.35s cubic-bezier(0.22, 0.7, 0.28, 1);
+
+        & .sun-eye, & .sun-star {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+    }
+
+    #navbar a:is(:hover, :focus-visible) .sun-eye {
+        animation: sun-wink 420ms ease-in-out;
+    }
+
+    #navbar a:is(:hover, :focus-visible) .sun-star {
+        animation: sun-sparkle 560ms ease-in-out;
+    }
+}
+
+@keyframes sun-rise {
+    from {
+        clip-path: inset(0 0 85%);
+        transform: translateY(85%) rotate(-22deg);
+        opacity: 0;
+    }
+    to {
+        clip-path: inset(0);
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@keyframes sun-wink {
+    0%, 100% { transform: none; }
+    35%, 55% { transform: rotate(-13deg) scale(1.55, 0.23); }
+}
+
+@keyframes sun-sparkle {
+    0%, 100% { transform: none; }
+    45% { transform: scale(1.24) rotate(24deg); }
+}
+
 /*
  * 导航栏条状背景的模糊半径。
  */
