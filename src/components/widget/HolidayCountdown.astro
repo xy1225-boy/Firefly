@@ -1,17 +1,9 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 
-// 日期取自国务院办公厅公布的 2027 年节假日安排；法定节日日期固定的元旦也用于兜底。
-const holidays = [
-	{ name: "元旦", date: "2027-01-01" },
-	{ name: "春节", date: "2027-02-05" },
-	{ name: "清明节", date: "2027-04-03" },
-	{ name: "劳动节", date: "2027-05-01" },
-	{ name: "端午节", date: "2027-06-09" },
-	{ name: "中秋节", date: "2027-09-15" },
-	{ name: "国庆节", date: "2027-10-01" },
-	{ name: "元旦", date: "2028-01-01" },
-];
+import settings from "@/config/studio.json";
+
+const holidays = [...settings.calendar.holidays].sort((a,b) => a.date.localeCompare(b.date));
 ---
 
 <WidgetLayout id="holiday-countdown" name="节假日倒计时">

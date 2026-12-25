@@ -1,0 +1,166 @@
+{
+	"home": {
+		"avatar": "assets/images/avatar-xiaoyang.jpg",
+		"name": "晓阳",
+		"bio": "欲买桂花同载酒，终不似，少年游。",
+		"links": [
+			{
+				"name": "GitHub",
+				"icon": "fa7-brands:github",
+				"url": "https://github.com/xy1225-boy",
+				"showName": false
+			},
+			{
+				"name": "Email",
+				"icon": "fa7-solid:envelope",
+				"url": "mailto:xuyangw@mail.ustc.edu.cn",
+				"showName": false
+			},
+			{
+				"name": "抖音",
+				"icon": "simple-icons:tiktok",
+				"url": "https://www.douyin.com/user/MS4wLjABAAAAv9CRNTEB1wW-JENxgy1OMV4fOq_0snDV9cWYl5XmzTBN9oH24kxC5jK0GxnJ-Wk9?from_tab_name=main",
+				"showName": false
+			},
+			{
+				"name": "RSS",
+				"icon": "fa7-solid:rss",
+				"url": "/rss/",
+				"showName": false
+			},
+			{
+				"name": "Atom",
+				"icon": "fa7-solid:atom",
+				"url": "/atom/",
+				"showName": false
+			}
+		],
+		"title": "Yang's Blog!",
+		"description": "晓阳的个人博客",
+		"hue": 165,
+		"navbar": "晓阳",
+		"desktop": "/assets/images/mountain-landscape-poster.jpg",
+		"mobile": "/assets/images/mountain-landscape-poster.jpg",
+		"headline": "Yang's Blog!",
+		"subtitles": [
+			"欲买桂花同载酒，终不似，少年游。"
+		],
+		"video": true
+	},
+	"calendar": {
+		"enabled": true,
+		"holidays": [
+			{
+				"name": "元旦",
+				"date": "2027-01-01"
+			},
+			{
+				"name": "春节",
+				"date": "2027-02-05"
+			},
+			{
+				"name": "清明节",
+				"date": "2027-04-03"
+			},
+			{
+				"name": "劳动节",
+				"date": "2027-05-01"
+			},
+			{
+				"name": "端午节",
+				"date": "2027-06-09"
+			},
+			{
+				"name": "中秋节",
+				"date": "2027-09-15"
+			},
+			{
+				"name": "国庆节",
+				"date": "2027-10-01"
+			},
+			{
+				"name": "元旦",
+				"date": "2028-01-01"
+			}
+		]
+	},
+	"music": {
+		"volume": 0.7,
+		"playMode": "list",
+		"showLyrics": false,
+		"showInNavbar": true,
+		"showInSidebar": true,
+		"playlist": [
+			{
+				"name": "主角",
+				"artist": "马里奥",
+				"url": "/assets/music/斗破苍穹-主角-马里奥(2).mp3",
+				"cover": "/assets/music/cover/斗破苍穹.png",
+				"lrc": ""
+			},
+			{
+				"name": "希望的碎片",
+				"artist": "二次元小美",
+				"url": "/assets/music/捷德奥特曼-キボウノカケラ+(希望的碎片)-二次元小美.mp3",
+				"cover": "/assets/music/cover/希望的碎片.webp",
+				"lrc": ""
+			},
+			{
+				"name": "不凡",
+				"artist": "王铮亮",
+				"url": "/assets/music/不凡-王铮亮.mp3",
+				"cover": "/assets/music/cover/不凡.webp",
+				"lrc": ""
+			},
+			{
+				"name": "答案",
+				"artist": "杨坤 / 郭采洁",
+				"url": "/assets/music/答案-杨坤&郭采洁.mp3",
+				"cover": "/assets/music/cover/答案.webp",
+				"lrc": ""
+			},
+			{
+				"name": "空城",
+				"artist": "杨坤",
+				"url": "/assets/music/空城-杨坤.mp3",
+				"cover": "/assets/music/cover/空城.webp",
+				"lrc": ""
+			},
+			{
+				"name": "没有什么不同",
+				"artist": "曲婉婷",
+				"url": "/assets/music/没有什么不同-曲婉婷.mp3",
+				"cover": "/assets/music/cover/我们没有什么不同.png",
+				"lrc": ""
+			},
+			{
+				"name": "少年泪",
+				"artist": "王梓钰",
+				"url": "/assets/music/王梓钰 - 少年泪.mp3",
+				"cover": "/assets/music/cover/少年泪.webp",
+				"lrc": ""
+			},
+			{
+				"name": "小半",
+				"artist": "陈粒",
+				"url": "/assets/music/小半-陈粒.mp3",
+				"cover": "/assets/music/cover/小半.webp",
+				"lrc": ""
+			},
+			{
+				"name": "雨过后的风景",
+				"artist": "Dizzy / Dizzo",
+				"url": "/assets/music/雨过后的风景-Dizzy+Dizzo(1).mp3",
+				"cover": "/assets/music/cover/雨过后的风景.webp",
+				"lrc": ""
+			},
+			{
+				"name": "Over Quartzer",
+				"artist": "末吉秀太 / ISSA",
+				"url": "/assets/music/Over++Quartzer+-末吉秀太&ISSA.mp3",
+				"cover": "/assets/music/cover/over.webp",
+				"lrc": ""
+			}
+		]
+	}
+}

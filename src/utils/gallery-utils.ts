@@ -59,12 +59,14 @@ function scanAlbumPhotos(albumId: string): string[] {
 	return [...localPhotos, ...remotePhotos];
 }
 
-const webAlbums: GalleryAlbum[] = webAlbumData;
+const webAlbums: (GalleryAlbum & { managed?: boolean })[] = webAlbumData;
 
 export function getGalleryAlbums(): GalleryAlbum[] {
 	const albums = galleryConfig.albums.map((album) => {
 		if (album.password || album.requiresLocalAuth) return album;
 		const additions = webAlbums.find(({ id }) => id === album.id);
+		// Older entries only appended photos. Editors now save the full ordered list.
+		if (additions?.managed) return additions;
 		if (!additions?.media?.length) return album;
 		const existing =
 			album.media ?? scanAlbumPhotos(album.id).map((photo) => ({ photo }));

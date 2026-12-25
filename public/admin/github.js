@@ -107,7 +107,7 @@ export class GitHub {
 		const existing = new Set(tree.tree.map(({ path }) => path));
 		const entries = [];
 		for (const [index, file] of files.entries()) {
-			report(`正在处理第 ${index + 1}/${files.length} 张照片…`);
+			report(`正在上传文件 ${index + 1} / ${files.length}…`);
 			if (existing.has(file.path)) continue;
 			const { sha } = await this.repo(images, "/git/blobs", {
 				method: "POST",
@@ -124,7 +124,7 @@ export class GitHub {
 		const next = await this.repo(images, "/git/commits", {
 			method: "POST",
 			body: {
-				message: "content: upload album photos",
+				message: "content: upload blog media",
 				tree: newTree.sha,
 				parents: [parent],
 			},

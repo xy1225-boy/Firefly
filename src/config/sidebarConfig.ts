@@ -1,3 +1,4 @@
+import settings from "./studio.json";
 import type { SidebarLayoutConfig } from "../types/sidebarConfig";
 
 /**
@@ -171,7 +172,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		{
 			// 中国大陆法定节假日倒计时
 			type: "holidayCountdown",
-			enable: true,
+			enable: settings.calendar.enabled,
 			position: "sticky",
 			showOnPostPage: false,
 		},

@@ -1,95 +1,379 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="robots" content="noindex, nofollow">
-	<meta name="referrer" content="no-referrer">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
-	<title>旭阳 · 博客后台</title>
-	<link rel="icon" href="../favicon/firefly-32.png">
-	<link rel="stylesheet" href="./admin.css">
-	<script type="module" src="./admin.js"></script>
-</head>
-<body>
-	<header class="topbar">
-		<div><span class="sun" aria-hidden="true">☀</span> 旭阳 <span class="subtitle">博客后台</span></div>
-		<a href="../">返回博客</a>
-	</header>
-	<main>
-		<section class="intro">
-			<h1>网页发布后台</h1>
-		</section>
-		<section id="sign-in" class="card sign-in">
-			<h2>连接 GitHub</h2>
-			<p>首次使用请在 GitHub 创建细粒度令牌，仓库只选 <code>Firefly</code> 和 <code>firefly-imgbed</code>，把 <strong>Contents</strong> 设为 <strong>Read and write</strong>。</p>
-			<form id="login" autocomplete="off">
-				<label>GitHub 令牌<input name="token" type="password" required spellcheck="false" autocomplete="off" placeholder="github_pat_…"></label>
-				<p class="muted">令牌只在本页内存中使用。刷新或退出后需要重新输入。</p>
-				<div class="actions">
-					<button class="primary">连接后台</button>
-					<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">创建令牌 ↗</a>
-				</div>
-			</form>
-		</section>
-		<section id="workspace" hidden>
-			<div class="toolbar">
-				<nav aria-label="后台功能">
-					<button type="button" data-screen="post" aria-pressed="true">文章</button>
-					<button type="button" data-screen="album" aria-pressed="false">相册</button>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex,nofollow" />
+		<meta name="referrer" content="no-referrer" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'"
+		/>
+		<title>晓阳 · 创作空间</title>
+		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./admin.css" />
+		<script type="module" src="./admin.js"></script>
+	</head>
+	<body>
+		<header>
+			<div class="bar wrap">
+				<strong>创作空间</strong>
+				<nav id="tabs" hidden>
+					<button data-panel="posts" aria-pressed="true">文章</button
+					><button data-panel="albums" aria-pressed="false">相册</button>
+					<button data-panel="music" aria-pressed="false">音乐</button
+					><button data-panel="calendar" aria-pressed="false">节假日</button
+					><button data-panel="home" aria-pressed="false">主页</button
+					><button data-panel="about" aria-pressed="false">关于我</button>
 				</nav>
-				<div class="actions"><span id="account" class="muted"></span><button id="logout" type="button">退出</button></div>
+				<button id="logout" hidden>退出</button>
+				<a class="brand" href="../" title="返回博客"
+					><img src="./xuyang-sun.svg" width="35" height="35" alt="" />晓阳</a
+				>
 			</div>
-			<section id="post-panel" class="card">
-				<h2>文章</h2>
-				<label>选择文章<select id="post-picker"><option value="">新建文章</option></select></label>
-				<form id="new-post">
-					<div class="grid">
-						<label>标题<input name="title" required maxlength="160"></label>
-						<label>网址短名<input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="80" placeholder="例如 hangzhou-winter"></label>
-						<label>发布日期<input name="date" type="date" required></label>
-						<label>分类<input name="category" maxlength="60"></label>
-						<label>标签<input name="tags" placeholder="用逗号分隔"></label>
-						<label>封面地址<input name="image" placeholder="https://… 或 /assets/…"></label>
-					</div>
-					<label>摘要<input name="description" maxlength="300"></label>
-					<label>正文（Markdown）<textarea name="body" rows="13" required></textarea></label>
-					<div class="actions">
-						<button class="primary" value="publish">发布文章</button>
-						<button value="draft">保存草稿</button>
-					</div>
-					<p class="muted">草稿内容会保存到 GitHub 仓库。仓库是公开的，请勿在草稿中填写私密内容。</p>
-				</form>
-				<form id="edit-post" hidden>
-					<label>正文（Markdown）<textarea name="body" rows="18" required></textarea></label>
-					<div class="actions">
-						<button class="primary" value="save">保存更新</button>
-						<button value="publish">发布草稿</button>
-					</div>
-				</form>
-			</section>
-			<section id="album-panel" class="card" hidden>
-				<h2>相册</h2>
-				<form id="album-form">
-					<label>上传到<select name="album"><option value="">新建相册</option></select></label>
-					<div id="album-fields">
-						<div class="grid">
-							<label>相册名称<input name="name" required maxlength="100"></label>
-							<label>相册网址短名<input name="id" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="70" placeholder="例如 winter-walk"></label>
-							<label>拍摄日期<input name="date" type="date"></label>
-							<label>拍摄地点<input name="location" maxlength="120"></label>
+		</header>
+		<main class="wrap">
+			<section id="sign-in" class="card">
+				<div class="scene">
+					<small>XIAOYANG / STUDIO</small>
+					<h1>写下此刻，<br />留住光影。</h1>
+					<div class="land" aria-hidden="true"></div>
+				</div>
+				<div class="auth">
+					<h2>连接 GitHub</h2>
+					<p id="startup">
+						正在加载编辑器… 若长时间没有响应，请通过 HTTPS 或 localhost 打开后台，并检查脚本是否加载成功。
+					</p>
+					<form id="login" hidden autocomplete="off">
+						<p>
+							使用晓阳博客所属账号的细粒度令牌，授权 Firefly 和 firefly-imgbed 两个仓库的 Contents 读写权限。
+						</p>
+						<label
+							>访问令牌<input
+								name="token"
+								type="password"
+								required
+								autocomplete="off"
+								placeholder="github_pat_…"
+								spellcheck="false"
+						/></label>
+						<button class="primary">进入创作空间 →</button>
+						<div class="row">
+							<small>令牌只在本页内存中使用</small
+							><a
+								href="https://github.com/settings/personal-access-tokens/new"
+								target="_blank"
+								rel="noreferrer"
+								>创建令牌 ↗</a
+							>
 						</div>
-						<label>简介<input name="description" maxlength="300"></label>
-						<label>标签<input name="tags" placeholder="用逗号分隔"></label>
-					</div>
-					<label class="upload">选择照片<input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple required></label>
-					<p id="selection" class="muted">支持 JPG、PNG、WebP、AVIF。每批最多 30 张，上传前会压缩为 WebP。</p>
-					<p class="muted">上传到公开图床的照片可被访问。新相册默认用第一张照片作封面。</p>
-					<button class="primary">上传并发布</button>
-				</form>
+					</form>
+				</div>
 			</section>
-		</section>
-		<div id="feedback" role="status" aria-live="polite" hidden></div>
-	</main>
-</body>
+			<div id="workspace" hidden>
+				<div class="notice">图片和视频选择后即上传到公开图床。草稿也保存在公开仓库，请勿上传私密内容。</div>
+				<section id="posts">
+					<div class="row heading">
+						<h1>文章创作</h1>
+						<select id="post-picker" aria-label="切换文章">
+							<option value="">＋ 新建文章</option>
+						</select>
+					</div>
+					<form id="article">
+						<div class="card meta">
+							<div class="fields">
+								<label class="wide"
+									>文章标题<input name="title" maxlength="160" required placeholder="给文章起个标题"
+								/></label>
+								<label
+									>网址短名<input
+										name="slug"
+										maxlength="80"
+										required
+										pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+										placeholder="my-story"
+								/></label>
+								<label>发布日期<input name="published" type="date" required /></label>
+								<label>分类<input name="category" maxlength="60" placeholder="生活随笔" /></label>
+								<label>标签<input name="tags" maxlength="300" placeholder="旅行，校园" /></label>
+								<label class="wide"
+									>摘要<input name="description" maxlength="300" placeholder="一句话介绍这篇文章"
+								/></label>
+							</div>
+							<div class="cover">
+								<button type="button" id="cover-button">
+									<img id="cover" alt="" hidden /><span>＋ 上传或更换封面</span>
+								</button>
+								<input
+									id="cover-file"
+									type="file"
+									accept="image/jpeg,image/png,image/webp,image/avif"
+									hidden
+								/>
+								<input name="image" type="text" aria-label="封面地址" placeholder="粘贴图片链接或清空移除" />
+							</div>
+						</div>
+						<div class="split card">
+							<div class="pane">
+								<div class="tools">
+									<strong>Markdown</strong> <button type="button" data-mark="heading">H₂</button
+									><button type="button" data-mark="bold"><b>B</b></button
+									><button type="button" data-mark="link">链接</button>
+									<button type="button" id="insert">＋ 图片</button>
+									<input
+										id="pictures"
+										type="file"
+										accept="image/jpeg,image/png,image/webp,image/avif"
+										multiple
+										hidden
+									/>
+								</div>
+								<textarea
+									required
+									name="body"
+									aria-label="文章正文"
+									placeholder="从这里开始写作…&#10;&#10;可直接粘贴或拖入图片。"
+									spellcheck="false"
+								></textarea>
+							</div>
+							<div class="pane">
+								<div class="tools"><strong>实时预览</strong><small id="count"></small></div>
+								<article id="preview"></article>
+							</div>
+						</div>
+						<div class="row footer">
+							<small>预览常用 Markdown，公式与主题扩展以上线效果为准。</small
+							><button id="draft" value="draft">保存草稿</button
+							><button id="publish" value="publish" class="primary">发布文章</button>
+						</div>
+					</form>
+				</section>
+				<section id="albums" hidden>
+					<div class="row heading">
+						<h1>相册管理</h1>
+						<select id="album-picker" aria-label="切换相册">
+							<option value="">＋ 新建相册</option>
+						</select>
+					</div>
+					<form id="album">
+						<div class="card meta">
+							<div class="fields">
+								<label class="wide"
+									>相册名称<input name="name" required maxlength="100" placeholder="给这段时光起个名字"
+								/></label>
+								<label
+									>网址短名<input
+										name="id"
+										required
+										maxlength="70"
+										pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+										placeholder="spring-walk"
+								/></label>
+								<label>拍摄日期<input name="date" type="date" /></label>
+								<label>地点<input name="location" maxlength="120" /></label>
+								<label>标签<input name="tags" maxlength="300" placeholder="旅行，风景" /></label>
+								<label class="wide">简介<input name="description" maxlength="300" /></label>
+							</div>
+							<div class="cover">
+								<button type="button" id="album-cover-button">
+									<img id="album-cover" alt="" hidden /><span>＋ 单独上传封面</span>
+								</button>
+								<input
+									id="album-cover-file"
+									type="file"
+									accept="image/jpeg,image/png,image/webp,image/avif"
+									hidden
+								/>
+								<button type="button" id="auto-cover">恢复自动封面</button>
+							</div>
+						</div>
+						<div class="card library">
+							<div class="row">
+								<h2>照片与视频 <small id="total"></small></h2>
+								<select id="quality" aria-label="图片质量">
+									<option value="webp">压缩 · WebP</option>
+									<option value="original">原图 · 保留元数据</option>
+								</select>
+							</div>
+							<div id="drop">
+								<div class="row">
+									<button type="button" id="add" class="primary">＋ 照片 / 视频</button
+									><button type="button" id="live">＋ 实况照片</button>
+								</div>
+								<p>也可拖入文件。实况请同时选择一张照片和一段对应视频。</p>
+								<small
+									>JPG、PNG、WebP、AVIF 或浏览器可播放的 MP4。每批最多 30 个，每个上传文件 ≤ 18
+									MB。原图可能包含定位信息。</small
+								>
+							</div>
+							<input
+								id="media"
+								type="file"
+								multiple
+								accept="image/jpeg,image/png,image/webp,image/avif,video/mp4"
+								hidden
+							/>
+							<div id="items"></div>
+						</div>
+						<div class="row footer">
+							<small>调整顺序、替换或移除后请保存。移除只影响相册，图床保留原文件。</small
+							><button class="primary">保存并发布相册</button>
+						</div>
+					</form>
+				</section>
+				<section id="home" hidden>
+					<div class="row heading">
+						<h1>个人主页</h1>
+						<a href="../" target="_blank" rel="noreferrer">查看首页 ↗</a>
+					</div>
+					<form id="home-form">
+						<div class="card settings">
+							<h2>个人资料</h2>
+							<div class="identity">
+								<div class="asset" data-picture="avatar">
+									<img alt="头像预览" /><button type="button">更换头像</button>
+								</div>
+								<div class="fields">
+									<label>昵称<input name="name" maxlength="40" required /></label>
+									<label class="wide">个人签名<input name="bio" maxlength="220" /></label>
+									<label>导航栏名称<input name="navbar" required maxlength="40" /></label>
+									<label class="wide">头像路径<input name="avatar" required /></label>
+								</div>
+							</div>
+							<details>
+								<summary>个人卡片链接</summary>
+								<div id="social"></div>
+							</details>
+						</div>
+						<div class="card settings">
+							<h2>网站与横幅</h2>
+							<div class="fields">
+								<label>网站标题<input name="title" required maxlength="90" /></label>
+								<label class="wide">网站简介<input name="description" maxlength="250" /></label>
+								<label>横幅大标题<input name="headline" maxlength="100" required /></label>
+								<label class="wide"
+									>轮播副标题（每行一句）<textarea name="subtitles" rows="3" required></textarea>
+								</label>
+								<label>主题色相（0–360）<input type="number" name="hue" min="0" max="360" required /></label>
+								<label class="switch"><input name="video" type="checkbox" />启用原有背景视频</label>
+							</div>
+							<div class="wallpapers">
+								<div class="asset" data-picture="desktop">
+									<img alt="电脑横幅" /><button type="button">更换电脑横幅</button
+									><input name="desktop" aria-label="电脑横幅地址" required />
+								</div>
+								<div class="asset" data-picture="mobile">
+									<img alt="手机横幅" /><button type="button">更换手机横幅</button
+									><input name="mobile" aria-label="手机横幅地址" required />
+								</div>
+							</div>
+						</div>
+						<div class="row footer">
+							<small>主题色是网站默认值，访客个人偏好会优先显示。</small
+							><button class="primary">发布主页</button>
+						</div>
+					</form>
+				</section>
+				<section id="music" hidden>
+					<div class="row heading">
+						<h1>音乐管理</h1>
+						<button type="button" id="add-song">＋ 添加歌曲</button>
+					</div>
+					<form id="music-form">
+						<div class="card settings">
+							<div class="row">
+								<label>默认音量（%）<input name="volume" type="number" min="0" max="100" required /></label>
+								<label
+									>播放顺序<select name="playMode">
+										<option value="list">列表循环</option>
+										<option value="one">单曲循环</option>
+										<option value="random">随机播放</option>
+									</select></label
+								>
+								<label class="switch"><input type="checkbox" name="showLyrics" />显示歌词</label>
+								<label class="switch"><input type="checkbox" name="showInNavbar" />导航栏入口</label>
+								<label class="switch"><input type="checkbox" name="showInSidebar" />侧栏播放器</label>
+							</div>
+						</div>
+						<div class="card settings">
+							<h2>我的歌单 <small id="song-count"></small></h2>
+							<p>
+								点击曲名编辑。可上传有权公开发布的 MP3、M4A、OGG 文件（单个最多 18
+								MB），也可填写已有音频地址。
+							</p>
+							<div id="songs"></div>
+						</div>
+						<div class="row footer">
+							<small>移除曲目仅更新歌单，保留源文件。</small><button class="primary">保存并发布歌单</button>
+						</div>
+					</form>
+				</section>
+				<template id="song-template">
+					<details class="song">
+						<summary><img alt="" /><span></span><small></small></summary>
+						<div class="fields">
+							<label>曲名<input name="name" required maxlength="100" /></label>
+							<label>歌手<input name="artist" required maxlength="120" /></label>
+							<label>歌词链接（可选）<input name="lrc" placeholder="/assets/music/lrc/…" /></label>
+							<label class="wide"
+								>音频地址<input name="url" required placeholder="https://… 或 /assets/music/…"
+							/></label>
+							<button type="button" data-audio>上传音频</button>
+							<label class="wide">封面地址<input name="cover" /></label
+							><button type="button" data-art>上传封面</button>
+						</div>
+						<div class="row">
+							<audio controls preload="none"></audio> <button type="button" data-up>↑ 上移</button
+							><button type="button" data-down>↓ 下移</button><button type="button" data-remove>移除</button>
+						</div>
+					</details></template
+				>
+				<section id="calendar" hidden>
+					<div class="row heading">
+						<h1>节假日倒计时</h1>
+						<button id="add-day" type="button">＋ 添加日期</button>
+					</div>
+					<form id="calendar-form">
+						<div class="card settings">
+							<label class="switch"><input type="checkbox" name="enabled" />显示首页倒计时</label>
+							<div class="row calendar-tools">
+								<label>编辑年份<input id="year" type="number" min="2000" max="2200" required /></label>
+								<button type="button" id="previous-year">上一年</button
+								><button type="button" id="next-year">下一年</button>
+								<button type="button" id="copy-days">沿用上年节日名称</button>
+							</div>
+							<p>请按当年的放假安排填入首日。只复制名称，不推算农历和调休日期。也可以添加纪念日。</p>
+							<div id="days"></div>
+						</div>
+						<div class="row footer">
+							<small>保存时按日期排序，前台自动显示最近的节日。没有后续日期时显示下一年元旦。</small
+							><button class="primary">发布倒计时</button>
+						</div>
+					</form>
+				</section>
+				<section id="about" hidden>
+					<div class="row heading">
+						<h1>关于我</h1>
+						<a href="../about/" target="_blank" rel="noreferrer">查看页面 ↗</a>
+					</div>
+					<form id="about-form">
+						<div class="split card">
+							<div class="pane">
+								<div class="tools"><strong>Markdown</strong></div>
+								<textarea aria-label="关于我正文" required></textarea>
+							</div>
+							<div class="pane">
+								<div class="tools"><strong>实时预览</strong></div>
+								<article></article>
+							</div>
+						</div>
+						<div class="row footer">
+							<small>单独更新「关于我」页面。</small><button class="primary">发布关于我</button>
+						</div>
+					</form>
+				</section>
+			</div>
+			<div id="feedback" role="status" aria-live="polite" hidden></div>
+		</main>
+	</body>
 </html>
