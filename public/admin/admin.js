@@ -1,6 +1,7 @@
 import { initStudio, hasChanges } from "./studio.js";
 import { GitHub, images, owner } from "./github.js";
 import { upload } from "./media.js";
+import { clearRecovery, showRecovery, transfer } from "./queue.js";
 import {
 	imageURL,
 	readArticle,
@@ -74,7 +75,7 @@ async function run(operation) {
 		...document.querySelectorAll(
 			"button:enabled,input:enabled,textarea:enabled,select:enabled",
 		),
-	];
+	].filter((el) => !el.hasAttribute("data-queue"));
 	for (const el of controls) el.disabled = true;
 	try {
 		await operation();
@@ -305,6 +306,11 @@ function loadAlbum(id = "") {
 	cover = selected?.cover ?? "";
 	albumDirty = false;
 	renderMedia();
+	showRecovery(id, media, (items) => {
+		media.push(...items);
+		changed();
+		status("已恢复上传项，核对后请保存相册。");
+	});
 }
 albumPicker.onchange = () => {
 	if (albumDirty && !confirm("放弃相册中未保存的修改？")) {
@@ -410,7 +416,66 @@ function renderMedia() {
 		container.append(tile);
 	});
 }
+async function enqueue(
+	files,
+	original = $("#quality").value === "original",
+	retry = false,
+) {
+	if (busy || !files.length) return;
+	if (!$("#recovery").hidden) {
+		status("请先恢复或清除上次上传的记录。", true);
+		return;
+	}
+	const publish = $("#publish-when-ready").checked;
+	if (publish && !album.reportValidity()) return;
+	if (
+		!retry &&
+		!$("#retry-queue").hidden &&
+		!$("#transfer").hidden &&
+		!confirm(
+			"开始新队列将替换上次未完成文件的重试列表，已上传的内容会保留。继续吗？",
+		)
+	)
+		return;
+	status("");
+	let shouldPublish = false;
+	await run(async () => {
+		const result = await transfer({
+			github,
+			files,
+			original,
+			id: activeId,
+			media,
+			apply(items) {
+				media.push(...items);
+				albumDirty = true;
+				$("#total").textContent = media.length + " 项";
+			},
+		});
+		renderMedia();
+		const again = $("#retry-queue");
+		again.hidden = !result.remaining.length;
+		again.onclick = again.hidden
+			? null
+			: () => enqueue(result.remaining, original, true);
+		$("#media").value = "";
+		shouldPublish = publish && !result.reason && albumDirty;
+		$("#publish-when-ready").checked = false;
+		if (!result.storageOK)
+			status("本机无法保存恢复记录，请勿刷新，完成后及时保存相册。", true);
+		else if (result.reason)
+			status("未自动发布。已完成的批次保留在相册中。", true);
+		else if (!shouldPublish)
+			status(
+				albumDirty
+					? "上传完成，核对后请保存并发布相册。"
+					: "全部为重复项，未修改相册。",
+			);
+	});
+	if (shouldPublish) album.requestSubmit();
+}
 function addMedia(files, mode = "normal", index) {
+	if (mode === "normal" && index === undefined) return enqueue(files);
 	run(async () => {
 		if (index !== undefined && mode !== "live" && files.length !== 1)
 			throw new Error("替换时请选择一个文件。");
@@ -478,6 +543,7 @@ album.onsubmit = (e) => {
 		);
 		albums = next;
 		albumSha = result.content.sha;
+		clearRecovery(activeId);
 		loadAlbum(id);
 		committed("相册已提交，等待网站构建。", result);
 	});

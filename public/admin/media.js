@@ -60,8 +60,7 @@ async function videoFrame(file) {
 	}
 }
 
-// Prepare a complete batch before committing anything to the public image repository.
-export async function upload(github, files, folder, mode, original, report) {
+export async function prepare(files, folder, mode, original, report) {
 	if (!files.length || files.length > 30)
 		throw new Error("每批请选择 1 至 30 个文件。");
 	const photos = files.filter((f) => Object.hasOwn(photoTypes, f.type));
@@ -120,14 +119,22 @@ export async function upload(github, files, folder, mode, original, report) {
 			}
 		}
 	}
-	await github.uploadPhotos(batch, report);
 	if (mode === "live")
-		return [
-			{
-				photo: items.find((i) => i.photo).photo,
-				video: items.find((i) => i.video).video,
-			},
-		];
+		return {
+			batch,
+			items: [
+				{
+					photo: items.find((i) => i.photo).photo,
+					video: items.find((i) => i.video).video,
+				},
+			],
+		};
+	return { items, batch };
+}
+
+export async function upload(github, files, folder, mode, original, report) {
+	const { batch, items } = await prepare(files, folder, mode, original, report);
+	await github.uploadPhotos(batch, report);
 	return items;
 }
 

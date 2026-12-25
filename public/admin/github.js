@@ -63,10 +63,32 @@ export class GitHub {
 			422: "GitHub 未接受此次更新。请检查文件名是否已存在，或刷新后重试。",
 			429: "GitHub 暂时限制了请求次数，请稍后重试。",
 		};
-		throw new Error(
+		const error = new Error(
 			messages[response.status] ||
 				`GitHub 请求失败（HTTP ${response.status}）。`,
 		);
+		error.status = response.status;
+		if (response.status === 429 || response.status === 403) {
+			const headers = response.headers;
+			const retry = headers.get("retry-after");
+			const limit = headers.get("x-ratelimit-remaining") === "0";
+			const detail = await response.json().catch(() => ({}));
+			if (
+				response.status === 429 ||
+				retry ||
+				limit ||
+				/rate limit|abuse detection/i.test(detail.message || "")
+			) {
+				const reset =
+					Number(headers.get("x-ratelimit-reset")) * 1000 - Date.now();
+				error.wait = Math.max(
+					1000,
+					Number(retry) * 1000 || (!limit || reset <= 0 ? 60000 : 0),
+					limit ? reset + 1000 : 0,
+				);
+			}
+		}
+		throw error;
 	}
 
 	repo(repository, path, options) {
@@ -97,31 +119,48 @@ export class GitHub {
 		});
 	}
 
-	async uploadPhotos(files, report) {
-		const ref = await this.repo(images, `/git/ref/heads/${imageBranch}`);
+	async uploadPhotos(files, report, queue) {
+		const send = (path, options) => {
+			const request = () => this.repo(images, path, options);
+			return queue ? queue.request(request, options?.method) : request();
+		};
+		const ref = await send(`/git/ref/heads/${imageBranch}`);
 		const parent = ref.object.sha;
-		const commit = await this.repo(images, `/git/commits/${parent}`);
-		const baseTree = commit.tree.sha;
-		const tree = await this.repo(images, `/git/trees/${baseTree}?recursive=1`);
-		if (tree.truncated) throw new Error("图床索引过大，暂时无法安全写入。");
-		const existing = new Set(tree.tree.map(({ path }) => path));
+		let index = queue?.index;
+		if (!index || index.parent !== parent) {
+			const commit = await send(`/git/commits/${parent}`);
+			const tree = await send(`/git/trees/${commit.tree.sha}?recursive=1`);
+			if (tree.truncated) throw new Error("图床索引过大，暂时无法安全写入。");
+			index = {
+				parent,
+				baseTree: commit.tree.sha,
+				existing: new Set(tree.tree.map(({ path }) => path)),
+			};
+			if (queue) queue.index = index;
+		}
+		const { baseTree, existing } = index;
 		const entries = [];
+		const pending = new Set();
 		for (const [index, file] of files.entries()) {
-			report(`正在上传文件 ${index + 1} / ${files.length}…`);
-			if (existing.has(file.path)) continue;
-			const { sha } = await this.repo(images, "/git/blobs", {
+			if (queue) report(`正在上传文件 ${index + 1} / ${files.length}…`, index);
+			else report(`正在上传文件 ${index + 1} / ${files.length}…`);
+			if (existing.has(file.path) || pending.has(file.path)) continue;
+			const { sha } = await send("/git/blobs", {
 				method: "POST",
 				body: { content: base64(file.bytes), encoding: "base64" },
 			});
 			entries.push({ path: file.path, sha, mode: "100644", type: "blob" });
-			existing.add(file.path);
+			pending.add(file.path);
+			queue?.sent(file.bytes.byteLength);
 		}
 		if (entries.length === 0) return;
-		const newTree = await this.repo(images, "/git/trees", {
+		if (queue) report("正在保存本批文件…", files.length);
+		const newTree = await send("/git/trees", {
 			method: "POST",
 			body: { base_tree: baseTree, tree: entries },
 		});
-		const next = await this.repo(images, "/git/commits", {
+		if (queue) report("正在提交本批文件…", files.length + 1);
+		const next = await send("/git/commits", {
 			method: "POST",
 			body: {
 				message: "content: upload blog media",
@@ -129,9 +168,13 @@ export class GitHub {
 				parents: [parent],
 			},
 		});
-		await this.repo(images, `/git/refs/heads/${imageBranch}`, {
+		if (queue) report("正在确认本批上传…", files.length + 2);
+		await send(`/git/refs/heads/${imageBranch}`, {
 			method: "PATCH",
 			body: { sha: next.sha, force: false },
 		});
+		for (const path of pending) existing.add(path);
+		if (queue)
+			queue.index = { parent: next.sha, baseTree: newTree.sha, existing };
 	}
 }

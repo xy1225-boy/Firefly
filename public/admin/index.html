@@ -202,10 +202,43 @@
 								</div>
 								<p>也可拖入文件。实况请同时选择一张照片和一段对应视频。</p>
 								<small
-									>JPG、PNG、WebP、AVIF 或浏览器可播放的 MP4。每批最多 30 个，每个上传文件 ≤ 18
-									MB。原图可能包含定位信息。</small
+									>可整批选择，后台自动分批上传。支持 JPG、PNG、WebP、AVIF 和 MP4。单张照片处理前 ≤ 30
+									MB，单个上传文件 ≤ 18 MB。原图可能包含定位信息。</small
+								>
+								<label class="switch auto-option"
+									><input
+										id="publish-when-ready"
+										type="checkbox"
+									/>全部成功后自动发布本相册（含当前修改）</label
 								>
 							</div>
+							<section id="recovery" hidden>
+								<strong id="recovery-label"></strong>
+								<p>
+									本浏览器记录了已上传的公开链接。恢复后请重新选择剩余文件，或重选整批并使用原来的画质，重复内容将跳过。
+								</p>
+								<div class="row">
+									<button type="button" id="recover">恢复已上传项</button
+									><button type="button" id="forget">清除记录</button>
+								</div>
+							</section>
+							<section id="transfer" hidden>
+								<div class="row"><strong id="queue-title">准备上传</strong><b id="percent">0%</b></div>
+								<progress id="transfer-bar" max="100" value="0" aria-label="相册上传进度"></progress>
+								<div class="row stats">
+									<span id="file-count"></span><span id="speed"></span><span id="eta"></span>
+								</div>
+								<p id="transfer-detail" role="status"></p>
+								<div class="row">
+									<button type="button" id="pause" data-queue>暂停</button>
+									<button type="button" id="stop" data-queue>停止上传</button>
+									<button type="button" id="retry-queue" hidden>重试未完成项</button>
+								</div>
+								<details id="failed-list" hidden>
+									<summary>查看失败文件</summary>
+									<ul></ul>
+								</details>
+							</section>
 							<input
 								id="media"
 								type="file"
