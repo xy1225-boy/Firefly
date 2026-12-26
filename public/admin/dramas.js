@@ -1,4 +1,5 @@
 const path = "src/config/dramas.json";
+const categoriesPath = "src/config/dramaCategories.json";
 const $ = (id) => document.getElementById("drama-" + id);
 
 function coverUrl(value) {
@@ -8,7 +9,7 @@ function coverUrl(value) {
 		if (url.protocol === "https:" && !url.username && !url.password)
 			return url.href;
 	} catch {}
-	throw new Error("请填写有效的 HTTPS 封面链接，或留空使用剧名封面。");
+	throw new Error("请填写有效的 HTTPS 封面链接，或留空使用片名封面。");
 }
 
 export function initShelf(github, { run, status, committed, upload }) {
@@ -16,6 +17,13 @@ export function initShelf(github, { run, status, committed, upload }) {
 	const picker = $("picker");
 	const field = (name) => form.elements.namedItem(name);
 	const image = $("image");
+	const category = field("category");
+	const requested = new URLSearchParams(location.hash.split("?")[1]).get(
+		"category",
+	);
+	let categories = [];
+	const kind = (item) =>
+		categories.includes(item.category) ? item.category : "其他";
 	let entries = [];
 	let sha;
 	let selected = "";
@@ -24,7 +32,7 @@ export function initShelf(github, { run, status, committed, upload }) {
 	function preview() {
 		$("print").textContent =
 			field("title").value.trim() ||
-			(field("status").value === "待想起" ? "只记得片段" : "剧名封面");
+			(field("status").value === "待想起" ? "只记得片段" : "片名封面");
 		let src = "";
 		try {
 			src = coverUrl(field("cover").value.trim());
@@ -49,6 +57,11 @@ export function initShelf(github, { run, status, committed, upload }) {
 		selected = item?.id ?? "";
 		picker.value = selected;
 		form.reset();
+		category.value = item
+			? kind(item)
+			: categories.includes(requested)
+				? requested
+				: "电视剧";
 		if (item) {
 			for (const key of ["title", "cover", "status", "year", "when", "memory"])
 				field(key).value = item[key] ?? "";
@@ -60,22 +73,37 @@ export function initShelf(github, { run, status, committed, upload }) {
 		preview();
 	}
 	function populate(id = "") {
-		picker.length = 1;
-		for (const entry of entries) {
-			const label = entry.title || "待想起 · " + entry.memory.slice(0, 28);
-			picker.add(
-				new Option(
-					[label, entry.year, entry.status].filter(Boolean).join("　"),
-					entry.id,
-				),
-			);
+		picker.replaceChildren(new Option("＋ 新增记录", ""));
+		for (const name of categories) {
+			const group = document.createElement("optgroup");
+			group.label = name;
+			for (const entry of entries.filter((item) => kind(item) === name)) {
+				const label = entry.title || "待想起 · " + entry.memory.slice(0, 28);
+				group.append(
+					new Option(
+						[label, entry.year, entry.status].filter(Boolean).join("　"),
+						entry.id,
+					),
+				);
+			}
+			if (group.childElementCount) picker.append(group);
 		}
 		edit(id);
 		form.hidden = false;
 	}
 
 	async function load() {
-		const file = await github.contents(path);
+		const [file, categoryFile] = await Promise.all([
+			github.contents(path),
+			github.contents(categoriesPath),
+		]);
+		const names = JSON.parse(categoryFile.text);
+		if (
+			!Array.isArray(names) ||
+			!names.includes("电视剧") ||
+			!names.includes("其他")
+		)
+			throw new Error("作品分类读取失败，请重新读取书架。");
 		const list = JSON.parse(file.text);
 		if (
 			!Array.isArray(list) ||
@@ -84,6 +112,10 @@ export function initShelf(github, { run, status, committed, upload }) {
 			new Set(list.map((item) => item.id)).size !== list.length
 		)
 			throw new Error("书架数据格式有误，已停止读取，避免覆盖原记录。");
+		categories = names;
+		category.replaceChildren(
+			...categories.map((name) => new Option(name, name)),
+		);
 		entries = list;
 		sha = file.sha;
 		populate();
@@ -168,14 +200,17 @@ export function initShelf(github, { run, status, committed, upload }) {
 		event.preventDefault();
 		run(async () => {
 			const entry = { id: selected || crypto.randomUUID() };
+			if (!categories.includes(category.value))
+				throw new Error("请选择作品分类。");
+			entry.category = category.value;
 			for (const key of ["title", "cover", "status", "year", "when", "memory"])
 				entry[key] = field(key).value.trim();
 			entry.favorite = field("favorite").checked;
 			entry.cover = coverUrl(entry.cover);
 			if (entry.status === "待想起" && !entry.memory && !entry.title)
-				throw new Error("请至少留下一句线索，方便以后找回这部剧。");
+				throw new Error("请至少留下一句线索，方便以后找回这部作品。");
 			if (!entry.title && entry.status !== "待想起")
-				throw new Error("请填写剧名，或将状态改为「待想起」。");
+				throw new Error("请填写片名，或将状态改为「待想起」。");
 			if (
 				entry.year &&
 				(Number(entry.year) < 1900 ||

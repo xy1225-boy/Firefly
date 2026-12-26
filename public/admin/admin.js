@@ -608,7 +608,7 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
 			run(async () => {
 				status("正在读取追剧书架…");
-				const { initShelf } = await import("./dramas.js?v=shelf1");
+				const { initShelf } = await import("./dramas.js?v=shelf2");
 				shelf ??= initShelf(github, { run, status, committed, upload });
 				await shelf.load();
 			});
@@ -661,7 +661,7 @@ login.onsubmit = async (e) => {
 			throw error;
 		}
 	});
-	if (github && location.hash === "#dramas")
+	if (github && location.hash.split("?")[0] === "#dramas")
 		$('[data-panel="dramas"]').click();
 };
 $("#logout").onclick = () => {

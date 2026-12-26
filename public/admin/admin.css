@@ -773,6 +773,11 @@ summary {
 	flex: 1;
 	max-width: 100%;
 }
+.drama-title-fields {
+	display: grid;
+	grid-template-columns: minmax(115px, 25%) minmax(0, 1fr);
+	gap: 16px;
+}
 .drama-editor, .drama-meta, .drama-fields, .drama-art {
 	display: grid;
 	gap: 16px;
@@ -822,7 +827,7 @@ summary {
 	margin-left: auto;
 }
 @media (max-width: 680px) {
-	.drama-editor, .drama-meta {
+	.drama-editor, .drama-meta, .drama-title-fields {
 		grid-template-columns: 1fr;
 		gap: 12px;
 	}

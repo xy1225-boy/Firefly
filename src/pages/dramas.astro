@@ -1,6 +1,7 @@
 ---
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import records from "@/config/dramas.json";
+import categories from "@/config/dramaCategories.json";
 import "@/styles/pages/dramas.css";
 
 interface Drama {
@@ -9,17 +10,25 @@ interface Drama {
 	cover: string;
 	year: string;
 	when: string;
-	status: "看完了" | "在追" | "待想起";
+	category?: string;
+	status: string;
 	favorite: boolean;
 	memory: string;
 }
 
-const dramas: Drama[] = records;
+const dramas = (records as Drama[]).map((item) => ({
+	...item,
+	category: item.category && categories.includes(item.category) ? item.category : "其他",
+}));
+const groups = categories.map((name) => ({
+	name,
+	count: dramas.filter((item) => item.category === name).length,
+}));
 const years = [...new Set(dramas.map((item) => item.year))].sort().reverse();
 const filters = ["全部", "看完了", "在追", "珍藏", "待想起"];
 const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 ---
-<MainGridLayout title="追剧书架" description="收好看过的剧，也收好看剧时的那些日子。">
+<MainGridLayout title="追剧书架" description="按分类收藏看过的动漫、电视剧、电影和节目，留住当时的回忆。">
 	<drama-shelf class="card-base">
 		<div class="ds-intro">
 			<div>
@@ -28,23 +37,30 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 			</div>
 			<svg viewBox="0 0 210 100" aria-hidden="true"><g stroke="#426d5c" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M14 93H196M76 10l18 17 22-22M65 86l-3 6m67-6 3 6"/><rect x="50" y="26" width="94" height="60" rx="8" fill="#b6d4bd"/><rect x="56" y="32" width="68" height="47" rx="9" fill="#f8f4dc"/><path d="M57 67Q74 43 90 62L100 53 123 71Q123 79 114 79H65Q55 78 57 67" fill="#79ae92"/><circle cx="97" cy="44" r="6" fill="#e9a344" stroke="none"/><circle cx="134" cy="40" r="4" fill="#fbf6e6"/><path d="M130 56h8m-8 5h8m-8 5h8M20 70h21L38 92H23Z" fill="#deab77"/><path d="M31 69Q34 49 24 38m7 30q0-16 13-21"/><path d="M29 55Q10 54 14 41Q25 41 29 55M33 59Q38 38 47 42Q48 53 33 59" fill="#73aa83"/><path d="M157 71h23v11q0 11-10 11h-3q-10 0-10-11Zm23 3q14-1 8 7l-8 3" fill="#ffefd5"/><path d="M162 62q-5-4 0-9t0-9m10 18q-4-3 0-8" opacity=".5"/></g></svg>
 		</div>
+		<div class="ds-categories" role="group" aria-label="作品分类">
+			{[{ name: "全部", count: dramas.length }, ...groups].map(({ name, count }, index) => (
+				<button type="button" data-category={name} aria-pressed={index === 0 ? "true" : "false"}>
+					{name}<span>{count}</span>
+				</button>
+			))}
+		</div>
 		{dramas.length === 0 ? (
 			<div class="ds-welcome">
 				<div class="ds-ledge" aria-hidden="true">
 					<div class="ds-volumes"><i></i><i></i><i></i><i></i><i></i></div>
 				</div>
-				<h2>等第一部剧上架</h2>
-				<p>从一张海报、一句感想，或者一个想不起剧名的片段开始。</p>
+				<h2 aria-live="polite">等第一部作品上架</h2>
+				<p>从一张海报、一句感想，或者一个想不起名字的片段开始。</p>
 				<a href="https://admin.xusun.eu.cc/#dramas" target="_blank" rel="noopener noreferrer" class="ds-action">去创作空间记录 ↗</a>
 			</div>
 		) : (
 			<>
 				<div class="ds-tools">
-					<div class="ds-tabs" role="group" aria-label="剧集筛选">
-						{filters.map((label, i) => <button data-filter={label} aria-pressed={i === 0 ? "true" : "false"}>{label}</button>)}
+					<div class="ds-tabs" role="group" aria-label="观看状态">
+						{filters.map((label, i) => <button data-filter={label} aria-pressed={i === 0 ? "true" : "false"}>{i === 0 ? "全部状态" : label}</button>)}
 					</div>
 					<div class="ds-actions">
-						<input type="search" aria-label="搜索剧名或回忆" placeholder="搜剧名或回忆" />
+						<input type="search" aria-label="搜索片名或回忆" placeholder="搜片名或回忆" />
 						<select aria-label="观看年份">
 							<option value="">全部年份</option>
 							{years.map((year) => <option value={year || "unknown"}>{year || "记不清了"}</option>)}
@@ -58,7 +74,7 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 						const date = [item.year, item.when].filter(Boolean).join(" · ") || "年份记不清了";
 						const cover = /^https:\/\//i.test(item.cover) ? item.cover : "";
 						return (
-							<button class="ds-book" data-year={item.year || "unknown"} data-state={item.status}
+							<button class="ds-book" data-kind={item.category} data-year={item.year || "unknown"} data-state={item.status}
 								data-favorite={String(item.favorite)} data-memory={item.memory} aria-haspopup="dialog">
 								<span class:list={["ds-cover", colors[index % colors.length]]}>
 									<span class="ds-print" aria-hidden="true">{title}</span>
@@ -107,8 +123,32 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 
 			connectedCallback() {
 				const wall = this.querySelector<HTMLElement>(".ds-wall");
+				const categories = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-category]"));
+				let category = "全部";
+				const chooseCategory = (name: string) => {
+					category = name;
+					for (const button of categories) {
+						button.setAttribute("aria-pressed", String(button.dataset.category === name));
+					}
+				};
+				for (const button of categories) button.onclick = () => {
+					chooseCategory(button.dataset.category!);
+					if (wall) {
+						filter();
+					} else {
+						this.querySelector(".ds-welcome h2")!.textContent = category === "全部"
+							? "等第一部作品上架" : category + " · 还没有记录";
+						this.querySelector<HTMLAnchorElement>(".ds-welcome a")!.href =
+							"https://admin.xusun.eu.cc/#dramas" + (category === "全部" ? "" : "?category=" + encodeURIComponent(category));
+					}
+				};
 				if (!wall) return;
+				chooseCategory("全部");
 				const books = this.books ??= Array.from(wall.querySelectorAll<HTMLButtonElement>(".ds-book"));
+				const shelves = categories.slice(1).map((button) => ({
+					name: button.dataset.category!,
+					items: books.filter((book) => book.dataset.kind === button.dataset.category),
+				}));
 				const search = this.querySelector("input")!;
 				const year = this.querySelector("select")!;
 				const filters = this.querySelectorAll<HTMLButtonElement>("[data-filter]");
@@ -116,7 +156,7 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 				const dialog = this.querySelector("dialog")!;
 				const next = dialog.querySelector<HTMLButtonElement>("[data-next]")!;
 				let selected = "全部";
-				let visible = books;
+				let visible: HTMLButtonElement[] = [];
 				let current: HTMLButtonElement | undefined;
 				let columns = 0;
 
@@ -124,29 +164,40 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 					if (!wall) return;
 					columns = Number(getComputedStyle(wall).getPropertyValue("--columns")) || 2;
 					const rows = document.createDocumentFragment();
-					for (let i = 0; i < visible.length; i += columns) {
-						const row = document.createElement("div");
-						row.className = "ds-row ds-ledge";
-						row.append(...visible.slice(i, i + columns));
-						rows.append(row);
+					const shown = new Set(visible);
+					for (const shelf of shelves) {
+						const items = shelf.items.filter((book) => shown.has(book));
+						if (!items.length) continue;
+						if (category === "全部") {
+							const heading = document.createElement("h2");
+							heading.className = "ds-group-title";
+							heading.textContent = shelf.name;
+							rows.append(heading);
+						}
+						for (let i = 0; i < items.length; i += columns) {
+							const row = document.createElement("div");
+							row.className = "ds-row ds-ledge";
+							row.append(...items.slice(i, i + columns));
+							rows.append(row);
+						}
 					}
 					wall.replaceChildren(rows);
 				}
 
 				const filter = () => {
 					const query = search.value.trim().toLowerCase();
-					visible = books.filter((b) => {
+					visible = shelves.flatMap((shelf) => category === "全部" || category === shelf.name ? shelf.items : []).filter((b) => {
 						const d = b.dataset;
 						const active = selected === "全部" || selected === d.state ||
 							(selected === "珍藏" && d.favorite === "true");
 						return active && (!year.value || d.year === year.value) &&
-							[b.textContent, d.memory].join(" ").toLowerCase().includes(query);
+							[b.textContent, d.memory, d.kind].join(" ").toLowerCase().includes(query);
 					});
 					for (const button of filters)
 						button.setAttribute("aria-pressed", String(button.dataset.filter === selected));
 					const clues = visible.filter((b) => b.dataset.state === "待想起").length;
 					this.querySelector('[role="status"]')!.textContent =
-						(visible.length - clues) + " 部剧 · " + clues + " 条待想起的线索";
+						(visible.length - clues) + " 部作品 · " + clues + " 条待想起的线索";
 					this.querySelector<HTMLElement>(".ds-missing")!.hidden = visible.length > 0;
 					pick.disabled = !visible.length;
 					arrange();
@@ -163,7 +214,7 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 					dialog.querySelector("[data-poster]")!.replaceChildren(poster);
 					dialog.querySelector("h2")!.textContent = book.querySelector("strong")!.textContent;
 					dialog.querySelector("[data-date]")!.textContent = book.querySelector("small")!.textContent;
-					dialog.querySelector("[data-status]")!.textContent = book.dataset.state +
+					dialog.querySelector("[data-status]")!.textContent = book.dataset.kind + " · " + book.dataset.state +
 						(book.dataset.favorite === "true" ? "　♥ 珍藏" : "");
 					dialog.querySelector("[data-note]")!.textContent = book.dataset.memory || "这段回忆，留待下次再写。";
 					next.hidden = visible.length < 2;
@@ -186,6 +237,7 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 				search.oninput = year.onchange = filter;
 				this.querySelector<HTMLButtonElement>("[data-reset]")!.onclick = () => {
 					search.value = year.value = "";
+					chooseCategory("全部");
 					selected = "全部";
 					filter();
 					search.focus();

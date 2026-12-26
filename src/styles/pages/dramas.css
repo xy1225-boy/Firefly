@@ -80,8 +80,59 @@ drama-shelf h2 {
 	min-width: 130px;
 	flex-shrink: 0;
 }
+.ds-categories {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin-top: 22px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--ds-line);
+}
+.ds-categories button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 38px;
+	padding: 5px 12px;
+	background: var(--ds-input);
+	border-radius: 10px;
+	border: 1px solid var(--ds-line);
+	font-size: 14px;
+}
+.ds-categories button:hover {
+	border-color: var(--ds-green);
+}
+.ds-categories [aria-pressed="true"] {
+	background: var(--ds-green);
+	border-color: var(--ds-green);
+	color: var(--ds-paper);
+	font-weight: 700;
+}
+.ds-categories span {
+	font: 12px/20px sans-serif;
+	min-width: 20px;
+	padding-inline: 4px;
+	border-radius: 10px;
+	background: var(--ds-tint);
+	color: var(--ds-green);
+}
+drama-shelf .ds-group-title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 12px 0 -18px;
+	font-size: 20px;
+	color: var(--ds-green);
+}
+.ds-group-title::after {
+	content: "";
+	height: 1px;
+	background: var(--ds-line);
+	flex: 1;
+}
 .ds-tools {
-	margin: 22px 0 12px;
+	margin: 16px 0 12px;
 	font-size: 14px;
 }
 .ds-tools :is(input, button, select),
@@ -407,6 +458,14 @@ drama-shelf dialog::backdrop {
 	}
 }
 @container (max-width:650px) {
+	.ds-categories {
+		gap: 5px;
+	}
+	.ds-categories button {
+		padding-inline: 7px;
+		font-size: 13px;
+		gap: 3px;
+	}
 	.ds-wall {
 		--columns: 3;
 	}
@@ -439,7 +498,7 @@ drama-shelf dialog::backdrop {
 		gap: 9%;
 		padding-inline: 5%;
 	}
-	.ds-tabs button {
+	.ds-tools .ds-tabs button {
 		padding-inline: 5px;
 	}
 	.ds-tools input {

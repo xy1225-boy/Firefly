@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=shelf1" />
-		<script type="module" src="./admin.js?v=shelf1"></script>
+		<link rel="stylesheet" href="./admin.css?v=shelf2" />
+		<script type="module" src="./admin.js?v=shelf2"></script>
 	</head>
 	<body>
 		<header>
@@ -268,14 +268,17 @@
 						<div class="drama-editor">
 							<div class="drama-art">
 								<div class="drama-poster">
-									<span id="drama-print">剧名封面</span>
+									<span id="drama-print">片名封面</span>
 									<img id="drama-image" alt="封面预览" referrerpolicy="no-referrer" hidden />
 								</div>
 								<button id="drama-upload" type="button">上传封面</button>
 								<small>建议用 2:3 竖图。留空会自动生成书封。</small>
 							</div>
 							<div class="drama-fields">
-								<label>剧名<input name="title" maxlength="100" placeholder="待想起的记录可以不填剧名" /></label>
+								<div class="drama-title-fields">
+									<label>作品分类<select name="category" required></select></label>
+									<label>片名<input name="title" maxlength="100" placeholder="待想起的记录可以不填片名" /></label>
+								</div>
 								<label>封面链接<input type="url" name="cover" placeholder="上传图片或粘贴 HTTPS 链接" maxlength="1500" /></label>
 								<div class="drama-meta">
 									<label>状态<select name="status">
@@ -293,7 +296,7 @@
 							<button type="button" id="drama-new">＋ 新增记录</button>
 							<button type="button" id="drama-remove" hidden>移出书架</button>
 						</div>
-						<small>发布后，回忆和线索会公开展示。新记录排在最前面，修改已有记录会保留原位置。</small>
+						<small>发布后，回忆和线索会公开展示。新记录排在对应分类的最前面。修改分类即可移动作品。</small>
 					</form>
 				</section>
 				<section id="home" hidden>
