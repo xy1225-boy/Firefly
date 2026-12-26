@@ -65,6 +65,8 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 			// 相册
 			LinkPresets.Gallery,
 
+			LinkPresets.DramaShelf,
+
 			// 书签导航
 			LinkPresets.Booknav,
 
@@ -182,6 +184,11 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/gallery/",
 		icon: "material-symbols:photo-library",
 		pageKey: "gallery",
+	},
+	DramaShelf: {
+		name: "追剧书架",
+		url: "/dramas/",
+		icon: "material-symbols:live-tv",
 	},
 	Booknav: {
 		name: "书签导航",

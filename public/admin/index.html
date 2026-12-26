@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=multi1" />
-		<script type="module" src="./admin.js?v=multi1"></script>
+		<link rel="stylesheet" href="./admin.css?v=shelf1" />
+		<script type="module" src="./admin.js?v=shelf1"></script>
 	</head>
 	<body>
 		<header>
@@ -21,6 +21,7 @@
 				<nav id="tabs" hidden>
 					<button data-panel="posts" aria-pressed="true">文章</button
 					><button data-panel="albums" aria-pressed="false">相册</button>
+					<button data-panel="dramas" aria-pressed="false">追剧书架</button>
 					<button data-panel="music" aria-pressed="false">音乐</button
 					><button data-panel="calendar" aria-pressed="false">节假日</button
 					><button data-panel="home" aria-pressed="false">主页</button
@@ -250,6 +251,49 @@
 							<small>调整顺序、替换或移除后请保存。移除只影响相册，图床保留原文件。</small
 							><button class="primary">保存并发布相册</button>
 						</div>
+					</form>
+				</section>
+				<section id="dramas" hidden>
+					<div class="row heading">
+						<h1>追剧书架</h1>
+						<a href="https://blog.xusun.eu.cc/dramas/" target="_blank" rel="noreferrer">查看书架 ↗</a>
+					</div>
+					<div class="row" id="drama-tools">
+						<select id="drama-picker" aria-label="选择书架记录">
+							<option value="">＋ 新增记录</option>
+						</select>
+						<button id="drama-reload" type="button">重新读取</button>
+					</div>
+					<form id="drama-form" class="card settings" hidden>
+						<div class="drama-editor">
+							<div class="drama-art">
+								<div class="drama-poster">
+									<span id="drama-print">剧名封面</span>
+									<img id="drama-image" alt="封面预览" referrerpolicy="no-referrer" hidden />
+								</div>
+								<button id="drama-upload" type="button">上传封面</button>
+								<small>建议用 2:3 竖图。留空会自动生成书封。</small>
+							</div>
+							<div class="drama-fields">
+								<label>剧名<input name="title" maxlength="100" placeholder="待想起的记录可以不填剧名" /></label>
+								<label>封面链接<input type="url" name="cover" placeholder="上传图片或粘贴 HTTPS 链接" maxlength="1500" /></label>
+								<div class="drama-meta">
+									<label>状态<select name="status">
+										<option>看完了</option><option>在追</option><option>待想起</option>
+									</select></label>
+									<label>观看年份<input name="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="可留空" maxlength="4" /></label>
+									<label>时间或进度<input name="when" maxlength="40" placeholder="暑假 / 第 12 集" /></label>
+								</div>
+								<label>回忆或线索<textarea name="memory" rows="5" maxlength="3000" placeholder="还记得哪一幕？当时和谁一起看的？"></textarea></label>
+								<label class="switch"><input type="checkbox" name="favorite" />加入珍藏，在封面挂上爱心书签</label>
+							</div>
+						</div>
+						<div class="row">
+							<button class="primary" id="drama-publish">发布到书架</button>
+							<button type="button" id="drama-new">＋ 新增记录</button>
+							<button type="button" id="drama-remove" hidden>移出书架</button>
+						</div>
+						<small>发布后，回忆和线索会公开展示。新记录排在最前面，修改已有记录会保留原位置。</small>
 					</form>
 				</section>
 				<section id="home" hidden>

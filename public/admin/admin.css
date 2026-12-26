@@ -687,7 +687,7 @@ summary {
 #days {
 	color: var(--muted);
 }
-@media (max-width: 920px) {
+@media (max-width: 1060px) {
 	.bar {
 		height: auto;
 		min-height: 68px;
@@ -767,6 +767,76 @@ summary {
 	border: 1px solid var(--line);
 	border-radius: 15px;
 	overflow-wrap: anywhere;
+}
+
+#drama-picker {
+	flex: 1;
+	max-width: 100%;
+}
+.drama-editor, .drama-meta, .drama-fields, .drama-art {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+.drama-editor {
+	grid-template-columns: minmax(160px, 22%) minmax(0, 1fr);
+	align-items: start;
+	gap: 30px;
+}
+.drama-art {
+	text-align: center;
+	max-width: 230px;
+	margin: auto;
+}
+.drama-poster {
+	display: grid;
+	place-items: center;
+	position: relative;
+	aspect-ratio: 2 / 3;
+	background: linear-gradient(155deg, #8ab9bb, #fff0d0);
+	box-shadow: -3px 3px 10px #16312a33;
+	overflow: hidden;
+	border-radius: 4px 10px 10px 4px;
+}
+#drama-print {
+	position: absolute;
+	inset: 8%;
+	padding: 18% 4px;
+	color: #243731;
+	border: 1px solid #fffc;
+	font: bold 23px/1.6 STSong, SimSun, serif;
+	overflow-wrap: anywhere;
+}
+#drama-image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.drama-meta {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#drama-remove {
+	color: #c05444;
+	margin-left: auto;
+}
+@media (max-width: 680px) {
+	.drama-editor, .drama-meta {
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+	.drama-art {
+		max-width: 150px;
+		gap: 6px;
+	}
+	#tabs {
+		display: grid;
+		grid-template-columns: repeat(3,minmax(0,1fr));
+	}
+	#drama-remove {
+		margin-left: 0;
+	}
 }
 .auto-option {
 	width: fit-content;

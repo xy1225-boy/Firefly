@@ -40,6 +40,8 @@ let postDirty = false,
 	media = [],
 	cover = "";
 let previewTimer;
+let shelf;
+const unsaved = () => postDirty || albumDirty || hasChanges() || shelf?.dirty;
 function status(message, error = false) {
 	if (downloadUrl) URL.revokeObjectURL(downloadUrl);
 	downloadUrl = undefined;
@@ -106,7 +108,7 @@ function today() {
 		.slice(0, 10);
 }
 window.addEventListener("beforeunload", (event) => {
-	if (github && (busy || postDirty || albumDirty || hasChanges())) {
+	if (github && (busy || unsaved())) {
 		event.preventDefault();
 		event.returnValue = true;
 	}
@@ -603,15 +605,23 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 			t.setAttribute("aria-pressed", String(t === tab));
 			$("#" + t.dataset.panel).hidden = t !== tab;
 		}
+		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
+			run(async () => {
+				status("正在读取追剧书架…");
+				const { initShelf } = await import("./dramas.js?v=shelf1");
+				shelf ??= initShelf(github, { run, status, committed, upload });
+				await shelf.load();
+			});
+		}
 	};
 }
-login.onsubmit = (e) => {
+login.onsubmit = async (e) => {
 	e.preventDefault();
 	const token = field(login, "token").value.trim();
 	login.reset();
 	if (!token.startsWith("github_pat_"))
 		return status("请使用 github_pat_ 开头的细粒度令牌。", true);
-	run(async () => {
+	await run(async () => {
 		status("正在连接 GitHub…");
 		const candidate = new GitHub(token);
 		try {
@@ -651,10 +661,12 @@ login.onsubmit = (e) => {
 			throw error;
 		}
 	});
+	if (github && location.hash === "#dramas")
+		$('[data-panel="dramas"]').click();
 };
 $("#logout").onclick = () => {
 	if (
-		(postDirty || albumDirty || hasChanges()) &&
+		unsaved() &&
 		!confirm("退出将丢失未保存的修改，确定退出？")
 	)
 		return;
