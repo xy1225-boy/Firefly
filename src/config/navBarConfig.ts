@@ -95,18 +95,16 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 	// 自定义导航栏链接
 	links.push({
-		name: "链接",
-		url: "#",
-		icon: "material-symbols:link",
-		// 子菜单
-		children: [
-			{
-				name: "个人邮箱",
-				url: "https://mail.sunmail.eu.cc",
-				external: true,
-				icon: "fa7-solid:envelope",
-			},
-		],
+		name: "个人邮箱",
+		url: "https://mail.sunmail.eu.cc",
+		external: true,
+		icon: "fa7-solid:envelope",
+	});
+	links.push({
+		name: "后台管理",
+		url: "https://admin.xusun.eu.cc/",
+		external: true,
+		icon: "fa7-solid:user-gear",
 	});
 
 	// 文档链接
