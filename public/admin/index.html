@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css" />
-		<script type="module" src="./admin.js"></script>
+		<link rel="stylesheet" href="./admin.css?v=multi1" />
+		<script type="module" src="./admin.js?v=multi1"></script>
 	</head>
 	<body>
 		<header>
@@ -119,20 +119,14 @@
 									<strong>Markdown</strong> <button type="button" data-mark="heading">H₂</button
 									><button type="button" data-mark="bold"><b>B</b></button
 									><button type="button" data-mark="link">链接</button>
-									<button type="button" id="insert">＋ 图片</button>
-									<input
-										id="pictures"
-										type="file"
-										accept="image/jpeg,image/png,image/webp,image/avif"
-										multiple
-										hidden
-									/>
+									<button type="button" id="insert">＋ 多选图片</button>
+									<input id="pictures" type="file" accept="image/*" multiple hidden />
 								</div>
 								<textarea
 									required
 									name="body"
 									aria-label="文章正文"
-									placeholder="从这里开始写作…&#10;&#10;可直接粘贴或拖入图片。"
+									placeholder="从这里开始写作…&#10;&#10;可多选、粘贴或拖入图片，自动分批上传后按顺序插入。"
 									spellcheck="false"
 								></textarea>
 							</div>
@@ -197,10 +191,14 @@
 							</div>
 							<div id="drop">
 								<div class="row">
-									<button type="button" id="add" class="primary">＋ 照片 / 视频</button
+									<button type="button" id="add-photos" class="primary">＋ 多选照片</button>
+									<input type="file" id="album-pictures" accept="image/*" multiple hidden />
+									<button type="button" id="add">＋ 照片 / 视频</button
 									><button type="button" id="live">＋ 实况照片</button>
 								</div>
-								<p>也可拖入文件。实况请同时选择一张照片和一段对应视频。</p>
+								<p>
+									电脑上按住 Ctrl 或 Shift 多选，也可一次拖入整组照片。实况请同时选择一张照片和一段对应视频。
+								</p>
 								<small
 									>可整批选择，后台自动分批上传。支持 JPG、PNG、WebP、AVIF 和 MP4。单张照片处理前 ≤ 30
 									MB，单个上传文件 ≤ 18 MB。原图可能包含定位信息。</small

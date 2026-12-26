@@ -61,8 +61,10 @@ async function videoFrame(file) {
 }
 
 export async function prepare(files, folder, mode, original, report) {
-	if (!files.length || files.length > 30)
-		throw new Error("每批请选择 1 至 30 个文件。");
+	// Multi-select uploads enter the queue before decoding. Only a live photo
+	// needs two source files at the same time.
+	if (mode !== "live" && files.length !== 1)
+		throw new Error("此处只能选择一个文件，请使用多选图片入口。");
 	const photos = files.filter((f) => Object.hasOwn(photoTypes, f.type));
 	const videos = files.filter(isVideo);
 	if (
@@ -72,8 +74,6 @@ export async function prepare(files, folder, mode, original, report) {
 		throw new Error("请选择 JPG、PNG、WebP、AVIF 图片或相册支持的 MP4 视频。");
 	if (mode === "live" && (photos.length !== 1 || videos.length !== 1))
 		throw new Error("实况照片需要一张照片和一段 MP4，请同时选中这两个文件。");
-	if (files.reduce((n, f) => n + f.size, 0) > 120 * MB)
-		throw new Error("这批文件超过 120 MB，请分批上传。");
 	const batch = [];
 	async function add(blob, ext) {
 		if (blob.size > 18 * MB)

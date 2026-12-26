@@ -1,7 +1,7 @@
 import { initStudio, hasChanges } from "./studio.js";
 import { GitHub, images, owner } from "./github.js";
-import { upload } from "./media.js";
-import { clearRecovery, showRecovery, transfer } from "./queue.js";
+import { upload } from "./media.js?v=multi1";
+import { clearRecovery, showRecovery, transfer } from "./queue.js?v=multi1";
 import {
 	imageURL,
 	readArticle,
@@ -21,6 +21,12 @@ const body = field(article, "body");
 const postsPath = "src/content/posts",
 	albumsPath = "src/config/gallery/web-albums.json";
 const feedback = $("#feedback");
+// Keep article progress and retries independent from the selected album.
+const postTransfer = $("#transfer").cloneNode(true);
+postTransfer.id = "post-transfer";
+for (const node of postTransfer.querySelectorAll("[id]"))
+	node.id = "post-" + node.id;
+article.querySelector(".split").before(postTransfer);
 let github,
 	busy = false,
 	downloadUrl,
@@ -126,6 +132,8 @@ function updatePreview() {
 	);
 }
 function loadPost(file) {
+	postTransfer.hidden = true;
+	$("#post-retry-queue").onclick = null;
 	editing = file;
 	article.reset();
 	const slug = field(article, "slug");
@@ -220,30 +228,67 @@ for (const button of document.querySelectorAll("[data-mark]")) {
 function choose(input, action) {
 	input.value = "";
 	input.onchange = () => {
-		if (input.files.length) action([...input.files]);
+		const files = Array.from(input.files);
+		input.value = "";
+		if (files.length) action(files);
 	};
 	input.click();
 }
-function articleImages(files, isCover = false) {
-	const start = body.selectionStart,
+function articleImages(files, retry = false) {
+	const again = $("#post-retry-queue");
+	if (
+		!retry &&
+		!postTransfer.hidden &&
+		!again.hidden &&
+		!confirm("开始新上传将替换未完成的重试列表。已插入的内容会保留，继续吗？")
+	)
+		return;
+	let start = body.selectionStart,
 		end = body.selectionEnd;
+	status("");
 	run(async () => {
-		const photos = await upload(github, files, "posts", "photo", true, status);
-		if (isCover) {
-			field(article, "image").value = photos[0].photo;
-			postDirty = true;
-			updatePreview();
-		} else
-			insert(
-				photos.map((i) => "![](" + i.photo + ")").join("\n") + "\n",
-				start,
-				end,
+		const result = await transfer({
+			github,
+			files,
+			folder: "posts",
+			original: true,
+			apply(items) {
+				const text = items.map((i) => "![](" + i.photo + ")").join("\n") + "\n";
+				body.setRangeText(text, start, end, "end");
+				start = end = start + text.length;
+				postDirty = true;
+				updatePreview();
+			},
+		});
+		again.hidden = !result.remaining.length;
+		again.onclick = again.hidden
+			? null
+			: () => articleImages(result.remaining, true);
+		if (result.reason)
+			status(
+				"未全部上传。已成功的图片保留在正文中，可在光标处重试剩余图片。",
+				true,
 			);
-		status("已上传到公开图床，请保存文章。");
+		else status("图片已按选择顺序插入，请保存文章。");
 	});
 }
 $("#cover-button").onclick = () =>
-	choose($("#cover-file"), (files) => articleImages(files, true));
+	choose($("#cover-file"), (files) =>
+		run(async () => {
+			const [photo] = await upload(
+				github,
+				files,
+				"posts",
+				"photo",
+				true,
+				status,
+			);
+			field(article, "image").value = photo.photo;
+			postDirty = true;
+			updatePreview();
+			status("已上传封面，请保存文章。");
+		}),
+	);
 $("#insert").onclick = () =>
 	choose($("#pictures"), (files) => articleImages(files));
 body.onpaste = (e) => {
@@ -504,6 +549,8 @@ function addMedia(files, mode = "normal", index) {
 	});
 }
 $("#add").onclick = () => choose($("#media"), (files) => addMedia(files));
+$("#add-photos").onclick = () =>
+	choose($("#album-pictures"), (files) => enqueue(files));
 $("#live").onclick = () =>
 	choose($("#media"), (files) => addMedia(files, "live"));
 $("#album-cover-button").onclick = () =>

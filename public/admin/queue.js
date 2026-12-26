@@ -1,5 +1,5 @@
 import { imageHost } from "./github.js";
-import { prepare } from "./media.js";
+import { prepare } from "./media.js?v=multi1";
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -68,7 +68,9 @@ export function clearRecovery(id) {
 	$("#retry-queue").onclick = null;
 }
 
-function createTransfer(total) {
+function createTransfer(total, prefix) {
+	const $ = (selector) =>
+		document.querySelector("#" + prefix + selector.slice(1));
 	const pause = $("#pause"),
 		stop = $("#stop");
 	const start = performance.now();
@@ -225,10 +227,19 @@ function createTransfer(total) {
 }
 
 // A batch is recoverable only after the image repository's branch update succeeds.
-export async function transfer({ github, files, original, id, media, apply }) {
-	const job = createTransfer(files.length);
+export async function transfer({
+	github,
+	files,
+	original,
+	id,
+	media = [],
+	apply,
+	folder = "gallery",
+}) {
+	const post = folder === "posts";
+	const job = createTransfer(files.length, post ? "post-" : "");
 	const known = new Set(media.map(key));
-	const journal = new Map(saved(id).map((i) => [key(i), i]));
+	const journal = post ? null : new Map(saved(id).map((i) => [key(i), i]));
 	const failed = [];
 	let offset = 0,
 		reason = "",
@@ -248,8 +259,8 @@ export async function transfer({ github, files, original, id, media, apply }) {
 				try {
 					const { items, batch } = await prepare(
 						[file],
-						"gallery",
-						"normal",
+						folder,
+						post ? "photo" : "normal",
 						original,
 						() => {},
 					);
@@ -277,13 +288,13 @@ export async function transfer({ github, files, original, id, media, apply }) {
 			const fresh = [];
 			for (const item of records) {
 				const k = key(item);
-				if (known.has(k)) continue;
+				if (!post && known.has(k)) continue;
 				fresh.push(item);
 				known.add(k);
-				journal.set(k, item);
+				journal?.set(k, item);
 			}
-			if (fresh.length) {
-				apply(fresh);
+			if (fresh.length) apply(fresh);
+			if (fresh.length && journal) {
 				try {
 					localStorage.setItem(
 						slot(id),

@@ -759,7 +759,7 @@ summary {
 	}
 }
 
-#transfer,
+:is(#transfer, #post-transfer),
 #recovery {
 	margin: 18px 0;
 	padding: 18px;
@@ -780,40 +780,40 @@ summary {
 	accent-color: var(--green);
 	flex-shrink: 0;
 }
-#transfer-bar {
+:is(#transfer-bar, #post-transfer-bar) {
 	width: 100%;
 	height: 12px;
 	accent-color: var(--green);
 	display: block;
 	margin: 12px 0;
 }
-#transfer .stats,
-#percent {
+:is(#transfer, #post-transfer) .stats,
+:is(#percent, #post-percent) {
 	font-size: 14px;
 	color: var(--green);
 	font-variant-numeric: tabular-nums;
 }
-#percent {
+:is(#percent, #post-percent) {
 	margin-left: auto;
 }
-#transfer-detail,
+:is(#transfer-detail, #post-transfer-detail),
 #recovery p {
 	font-size: 14px;
 	margin: 10px 0;
 }
-#failed-list {
+:is(#failed-list, #post-failed-list) {
 	margin-top: 12px;
 	max-height: 190px;
 	overflow: auto;
 }
-#transfer .row {
+:is(#transfer, #post-transfer) .row {
 	flex-wrap: wrap;
 }
-#transfer .stats {
+:is(#transfer, #post-transfer) .stats {
 	gap: 8px 22px;
 }
-#pause,
-#retry-queue {
+:is(#pause, #post-pause),
+:is(#retry-queue, #post-retry-queue) {
 	background: var(--green);
 	color: var(--paper);
 }
