@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=attach1" />
-		<script type="module" src="./admin.js?v=attach1"></script>
+		<link rel="stylesheet" href="./admin.css?v=guest1" />
+		<script type="module" src="./admin.js?v=guest1"></script>
 	</head>
 	<body>
 		<header>
@@ -27,6 +27,7 @@
 					><button data-panel="home" aria-pressed="false">主页</button
 					><button data-panel="about" aria-pressed="false">关于我</button>
 					<button data-panel="traffic" aria-pressed="false">访问统计</button>
+					<button data-panel="messages" aria-pressed="false">留言管理</button>
 				</nav>
 				<button id="logout" hidden>退出</button>
 				<a class="brand" href="../" title="返回博客"
@@ -242,6 +243,24 @@
 							><button class="primary">保存并发布相册</button>
 						</div>
 					</form>
+				</section>
+				<section id="messages" hidden>
+					<h1>留言管理</h1>
+					<form id="message-login" class="card" autocomplete="off" method="post">
+						<label>留言管理密钥<input type="password" required pattern="[a-f0-9]{64}" autocomplete="off" placeholder="填写独立留言密钥" /></label>
+						<button class="primary">查看留言</button>
+					</form>
+					<div id="message-tools" hidden>
+						<div class="row">
+							<select aria-label="留言状态"><option value="pending">待审核</option><option value="published">已公开</option></select>
+							<button type="button" id="message-refresh">刷新</button>
+							<button type="button" id="message-lock">锁定</button>
+						</div>
+						<small>邮箱和脱敏 IP 仅供管理，30 天后自动清除。</small>
+					</div>
+					<p id="message-status" role="status"></p>
+					<div id="message-list"></div>
+					<button id="message-more" hidden>加载更多</button>
 				</section>
 				<section id="traffic" hidden>
 					<div class="row heading">

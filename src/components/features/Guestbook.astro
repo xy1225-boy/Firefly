@@ -1,0 +1,116 @@
+<guest-book>
+  <form class="card-base" method="post">
+    <h3>写下留言</h3>
+    <div class="pair">
+      <label>昵称（必填）<input name="nickname" required maxlength="32" autocomplete="nickname" placeholder="怎么称呼你？" /></label>
+      <label>邮箱（必填，不公开）<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" /></label>
+    </div>
+    <input type="text" name="website" hidden tabindex="-1" autocomplete="off" />
+    <label>留言内容<textarea name="message" required maxlength="1000" rows="4" placeholder="想说点什么？最多 1000 字"></textarea></label>
+    <small>审核通过后公开昵称、留言和时间。仅站长可查看邮箱和脱敏 IP，保留 30 天。请勿在正文中填写私人信息。</small>
+    <div class="actions"><span role="status"></span><button type="submit" disabled>提交留言</button></div>
+  </form>
+  <section class="card-base">
+    <h3>大家的留言</h3>
+    <div class="entries"></div>
+    <p aria-live="polite">正在加载留言…</p>
+    <button type="button" hidden>查看更多</button>
+  </section>
+</guest-book>
+
+<script>
+  const endpoint = "https://guestbook.xusun.eu.cc/messages";
+  class GuestBook extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "1";
+      const form = this.querySelector("form")!;
+      const submit = form.querySelector("button")!;
+      const status = form.querySelector("span")!;
+      const list = this.querySelector(".entries")!;
+      const notice = this.querySelector("section p")!;
+      const more = this.querySelector<HTMLButtonElement>("section button")!;
+      let next: number | null = null;
+      const load = async () => {
+        more.disabled = true;
+        notice.textContent = "正在加载留言…";
+        try {
+          const response = await fetch(endpoint + (next ? "?before=" + next : ""), {signal: AbortSignal.timeout(15000)});
+          if (!response.ok) throw new Error();
+          const page = await response.json();
+          for (const item of page.items) {
+            const entry = document.createElement("article");
+            const name = document.createElement("strong");
+            const time = document.createElement("time");
+            const text = document.createElement("p");
+            name.textContent = item.nickname;
+            time.textContent = new Date(item.created * 1000).toLocaleString("zh-CN");
+            text.textContent = item.message;
+            entry.append(name, time, text);
+            list.append(entry);
+          }
+          next = page.next;
+          notice.textContent = list.childElementCount ? "" : "还没有留言，来写下第一条吧。";
+          more.textContent = "查看更多";
+          more.hidden = !next;
+        } catch {
+          notice.textContent = "暂时无法加载留言。";
+          more.textContent = "重新加载";
+          more.hidden = false;
+        } finally {
+          more.disabled = false;
+        }
+      };
+      more.onclick = load;
+      void load();
+      submit.disabled = false;
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        const data = Object.fromEntries(new FormData(form));
+        if (!String(data.nickname).trim() || !String(data.message).trim() ||
+          !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/u.test(String(data.email).trim())) {
+          status.textContent = "请填写昵称、有效邮箱和留言内容。";
+          return;
+        }
+        submit.disabled = true;
+        status.textContent = "正在提交…";
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data), signal: AbortSignal.timeout(20000),
+          });
+          if (response.status === 429) {
+            status.textContent = "请勿重复留言，稍后再试。";
+          } else if (response.status === 400) {
+            status.textContent = "请检查昵称、邮箱和留言内容。";
+          } else if (response.ok) {
+            status.textContent = "留言已收到，审核后会显示在这里。";
+            if (JSON.stringify(Object.fromEntries(new FormData(form))) === JSON.stringify(data)) form.reset();
+          } else throw new Error();
+        } catch {
+          status.textContent = "未能确认提交结果，内容已保留，请稍后再试。";
+        } finally {
+          submit.disabled = false;
+        }
+      };
+    }
+  }
+  if (!customElements.get("guest-book")) customElements.define("guest-book", GuestBook);
+</script>
+
+<style>
+  guest-book { display: grid; gap: 1rem; color: var(--content-meta); }
+  form, section { padding: clamp(1.2rem, 4vw, 2.25rem); display: grid; gap: 1rem; min-width: 0; }
+  h3 { font-size: 1.2rem; font-weight: 650; color: var(--primary); }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; }
+  label { display:grid; gap:.45rem; font-size:.92rem; }
+  input:not([hidden]), textarea { width:100%; min-width:0; background:var(--btn-regular-bg); padding:.8rem 1rem; border-radius:.8rem; font-size:1rem; outline-color:var(--primary); }
+  .actions { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; }
+  button { background:var(--primary); color:var(--card-bg); font-weight:600; padding:.7rem 1.3rem; border-radius:.8rem; justify-self:start; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  .entries :global(article) { padding:1rem 0; border-bottom:1px solid var(--btn-regular-bg); overflow-wrap:anywhere; }
+  .entries :global(strong) { color:var(--primary); }
+  .entries :global(time) { margin-left:1rem; font-size:.82rem; }
+  .entries :global(p) { white-space:pre-wrap; line-height:1.8; margin-top:.5rem; }
+</style>

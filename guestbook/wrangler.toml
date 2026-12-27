@@ -1,0 +1,17 @@
+name = "xusun-guestbook"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "guestbook.xusun.eu.cc", custom_domain = true }]
+
+[observability]
+enabled = false
+
+[triggers]
+crons = ["37 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "xusun-guestbook"

@@ -631,6 +631,12 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 				initTraffic();
 			});
 		}
+		if (tab.dataset.panel === "messages") {
+			run(async () => {
+				const { initMessages } = await import("./messages.js?v=guest1");
+				initMessages();
+			});
+		}
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
 			run(async () => {
 				status("正在读取追剧书架…");
@@ -691,6 +697,8 @@ login.onsubmit = async (e) => {
 		$('[data-panel="dramas"]').click();
 	if (github && location.hash === "#traffic")
 		$('[data-panel="traffic"]').click();
+	if (github && location.hash === "#messages")
+		$('[data-panel="messages"]').click();
 };
 $("#logout").onclick = () => {
 	if (unsaved() && !confirm("退出将丢失未保存的修改，确定退出？")) return;

@@ -1,15 +1,22 @@
-#traffic .card {
+#messages .card, #traffic .card {
 	padding: clamp(14px, 2vw, 26px);
 	margin-bottom: 16px;
 }
-#traffic-login, #traffic .row {
+#messages .row, #message-login, #traffic-login, #traffic .row {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 10px;
 }
-#traffic-login { align-items: end; }
-#traffic-login label { flex: 1 1 270px; }
+#message-login, #traffic-login { align-items: end; }
+#message-login label, #traffic-login label { flex: 1 1 270px; }
+#messages select { width: auto; }
+#messages h1, #message-status { margin: 14px 0; }
+#message-list .card { overflow-wrap: anywhere; }
+#message-list p { white-space: pre-wrap; line-height: 1.7; margin: 12px 0; }
+#message-list small { display: block; margin-top: 6px; }
+#tabs { overflow-x: auto; }
+#tabs button { white-space: nowrap; }
 #traffic h2, #traffic h1 { margin-right: auto; }
 #traffic select { width: auto; }
 #traffic-status { color: var(--muted); margin: 10px 0; }
