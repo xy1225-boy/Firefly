@@ -25,67 +25,50 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
   data-pause-time={pauseTime}></span>
 
 <script>
+  const active = new WeakSet<HTMLElement>();
+
   class TypewriterEffect {
     private element: HTMLElement;
-    private texts: string[];
+    private texts: string[][];
     private currentTextIndex: number = 0;
     private speed: number;
     private deleteSpeed: number;
     private pauseTime: number;
     private currentIndex: number = 0;
     private isDeleting: boolean = false;
-    private timeoutId: number | null = null;
 
     constructor(element: HTMLElement) {
       this.element = element;
       const textData = element.dataset.text || "";
 
       // 尝试解析为JSON数组，如果失败则作为单个字符串处理
+      let lines: string[];
       try {
         const parsed = JSON.parse(textData);
-        this.texts = Array.isArray(parsed) ? parsed : [textData];
+        lines = Array.isArray(parsed) ? parsed : [textData];
       } catch {
-        this.texts = [textData];
+        lines = [textData];
       }
+      const segmenter = typeof Intl.Segmenter === "function"
+        ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+        : null;
+      this.texts = lines.filter(Boolean).map(line => segmenter
+        ? Array.from(segmenter.segment(line), s => s.segment)
+        : Array.from(line));
 
       this.speed = parseInt(element.dataset.speed || "100");
       this.deleteSpeed = parseInt(element.dataset.deleteSpeed || "50");
       this.pauseTime = parseInt(element.dataset.pauseTime || "2000");
 
-      // 如果有多条文本且未启用打字机效果，随机显示一条
-      if (this.texts.length > 1 && !this.isTypewriterEnabled()) {
-        this.showRandomText();
-      } else {
-        this.start();
-      }
-    }
-
-    private isTypewriterEnabled(): boolean {
-      // 检查是否有打字机相关的数据属性
-      return (
-        this.element.dataset.speed !== undefined ||
-        this.element.dataset.deleteSpeed !== undefined ||
-        this.element.dataset.pauseTime !== undefined
-      );
-    }
-
-    private showRandomText() {
-      const randomIndex = Math.floor(Math.random() * this.texts.length);
-      this.element.textContent = this.texts[randomIndex];
-    }
-
-    private start() {
-      if (this.texts.length === 0) return;
-      this.type();
-    }
-
-    private getCurrentText(): string {
-      return this.texts[this.currentTextIndex] || "";
+      if (this.texts.length) this.type();
     }
 
     private type() {
-      const currentText = this.getCurrentText();
-      const segments = this.segmentText(currentText);
+      if (!this.element.isConnected) {
+        active.delete(this.element);
+        return;
+      }
+      const segments = this.texts[this.currentTextIndex];
 
       if (this.isDeleting) {
         // 删除字符
@@ -95,7 +78,7 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
             .slice(0, this.currentIndex)
             .join("");
 
-          this.timeoutId = window.setTimeout(
+          window.setTimeout(
             () => this.type(),
             this.deleteSpeed
           );
@@ -104,7 +87,7 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
           this.isDeleting = false;
           this.currentTextIndex =
             (this.currentTextIndex + 1) % this.texts.length;
-          this.timeoutId = window.setTimeout(() => this.type(), this.speed);
+          window.setTimeout(() => this.type(), this.speed);
         }
       } else {
         if (this.currentIndex < segments.length) {
@@ -113,12 +96,12 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
             .slice(0, this.currentIndex)
             .join("");
 
-          this.timeoutId = window.setTimeout(() => this.type(), this.speed);
+          window.setTimeout(() => this.type(), this.speed);
         } else {
           // 打字完成，暂停后开始删除（如果有多条文本）
           if (this.texts.length > 1) {
             this.isDeleting = true;
-            this.timeoutId = window.setTimeout(
+            window.setTimeout(
               () => this.type(),
               this.pauseTime
             );
@@ -127,29 +110,14 @@ const textData = Array.isArray(text) ? JSON.stringify(text) : text;
         }
       }
     }
-
-    public destroy() {
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
-    }
-
-    private segmentText(text: string): string[] {
-      const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-      return Array.from(segmenter.segment(text), s => s.segment);
-    }
-
   }
 
   function initTypewriterElements() {
-    const typewriterElements = document.querySelectorAll(".typewriter");
-    typewriterElements.forEach((element) => {
-      const el = element as HTMLElement & { __typewriterInstance?: TypewriterEffect };
-      if (el.__typewriterInstance) {
-        el.__typewriterInstance.destroy();
-      }
+    document.querySelectorAll<HTMLElement>(".typewriter").forEach((el) => {
+      if (active.has(el)) return;
+      active.add(el);
       el.textContent = "";
-      el.__typewriterInstance = new TypewriterEffect(el);
+      new TypewriterEffect(el);
     });
   }
 

@@ -252,6 +252,7 @@ export async function transfer({
 			let size = 0,
 				end = offset;
 			const paths = new Set();
+			let lookup;
 			while (end < files.length && end - offset < 12 && size < 32 * MB) {
 				await job.checkpoint();
 				const file = files[end];
@@ -271,11 +272,21 @@ export async function transfer({
 						size += blob.bytes.byteLength;
 						blobs.push(blob);
 					}
+					// Overlap read-only repository lookup with the next image's encoding.
+					if (!lookup && end + 1 < files.length && size < 32 * MB) {
+						lookup = github.imageIndex(job).then(
+							(index) => ({ index }),
+							(error) => ({ error }),
+						);
+					}
 				} catch (error) {
 					bad.push({ file, error });
 				}
 				end++;
 			}
+			const result = await lookup;
+			if (result?.error) throw result.error;
+			await job.checkpoint();
 			if (blobs.length)
 				await github.uploadPhotos(
 					blobs,
@@ -284,6 +295,7 @@ export async function transfer({
 						job.report("第 " + (offset + 1) + "–" + end + " 项 · " + text);
 					},
 					job,
+					result?.index,
 				);
 			const fresh = [];
 			for (const item of records) {

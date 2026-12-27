@@ -8,6 +8,7 @@ const apiOrigin = "https://api.github.com";
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
 
 export function base64(bytes) {
+	if (typeof bytes.toBase64 === "function") return bytes.toBase64();
 	const parts = [];
 	for (let offset = 0; offset < bytes.length; offset += 8192) {
 		parts.push(String.fromCharCode(...bytes.subarray(offset, offset + 8192)));
@@ -119,26 +120,58 @@ export class GitHub {
 		});
 	}
 
-	async uploadPhotos(files, report, queue) {
+	async imageIndex(queue) {
+		const read = (path) => {
+			const request = () => this.repo(images, path);
+			return queue ? queue.request(request) : request();
+		};
+		const { commit } = await read(`/branches/${imageBranch}`);
+		if (queue?.index?.parent === commit.sha) return queue.index;
+		const baseTree = commit.commit.tree.sha;
+		const tree = await read(`/git/trees/${baseTree}?recursive=1`);
+		if (tree.truncated) throw new Error("图床索引过大，暂时无法安全写入。");
+		return {
+			parent: commit.sha,
+			baseTree,
+			existing: new Set(tree.tree.map(({ path }) => path)),
+		};
+	}
+
+	async uploadPhotos(files, report, queue, index) {
 		const send = (path, options) => {
 			const request = () => this.repo(images, path, options);
 			return queue ? queue.request(request, options?.method) : request();
 		};
-		const ref = await send(`/git/ref/heads/${imageBranch}`);
-		const parent = ref.object.sha;
-		let index = queue?.index;
-		if (!index || index.parent !== parent) {
-			const commit = await send(`/git/commits/${parent}`);
-			const tree = await send(`/git/trees/${commit.tree.sha}?recursive=1`);
-			if (tree.truncated) throw new Error("图床索引过大，暂时无法安全写入。");
-			index = {
-				parent,
-				baseTree: commit.tree.sha,
-				existing: new Set(tree.tree.map(({ path }) => path)),
+		if (!files.length) return;
+		// Content-addressed names allow a create-only PUT. Never overwrite a file.
+		if (!index && files.length === 1 && files[0].path.startsWith("img/web/")) {
+			const { path, bytes } = files[0];
+			report("正在上传图片…", 0);
+			const target = "/contents/" + encodePath(path);
+			const exists = async () => {
+				const result = await send(target + "?ref=" + imageBranch, {
+					allowMissing: true,
+				});
+				return result?.type === "file" && result.size === bytes.byteLength;
 			};
-			if (queue) queue.index = index;
+			if (bytes.byteLength > 1024 * 1024 && (await exists())) return;
+			try {
+				await send(target, {
+					method: "PUT",
+					body: {
+						branch: imageBranch,
+						message: "content: upload blog media",
+						content: base64(bytes),
+					},
+				});
+				queue?.sent(bytes.byteLength);
+			} catch (error) {
+				// A duplicate or a retry after a lost success response.
+				if (![409, 422].includes(error.status) || !(await exists())) throw error;
+			}
+			return;
 		}
-		const { baseTree, existing } = index;
+		const { parent, baseTree, existing } = index ?? (await this.imageIndex(queue));
 		const entries = [];
 		const pending = new Set();
 		for (const [index, file] of files.entries()) {

@@ -1,7 +1,7 @@
 import { initStudio, hasChanges } from "./studio.js?v=mobile3";
-import { GitHub, images, owner } from "./github.js";
+import { GitHub, images, owner } from "./github.js?v=fast1";
 import { bindPicker, onSelection, upload } from "./media.js?v=mobile3";
-import { clearRecovery, showRecovery, transfer } from "./queue.js?v=mobile3";
+import { clearRecovery, showRecovery, transfer } from "./queue.js?v=fast1";
 import {
 	imageURL,
 	readArticle,
