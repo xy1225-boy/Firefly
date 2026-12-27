@@ -461,5 +461,164 @@
 			}
 		],
 		"managed": true
+	},
+	{
+		"name": "金陵游记",
+		"id": "nanjing",
+		"date": "2026-07-16",
+		"location": "南京",
+		"tags": [
+			"旅行",
+			"风景"
+		],
+		"description": "",
+		"managed": true,
+		"cover": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/b7ea07a6b9a7df73a11b48c71aada41300af4c0b1b35d29c4f8922f07ff44d7d.webp",
+		"media": [
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/b92b971751dcc2c882465c8ec0fa2cc82c8eed56e0630b6a74d7642574c943ad.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/0d2a4edfdaf7d09994821347063e10e01d154990b40dc5955af9e37acfc07a97.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/78d07e05ff0f96780b533d56c1ee3fd3a76dfa2e8254351ce70af0bc7722b789.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/26ee56e5919c00644b81e6b58353ac1226a5457fbdffe8e9c65556d1feb1ae76.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/1165f2645b286bfe0ded3bcc4360b214eac64cd122ab5896331a2738c94a8dbd.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/bd65b365badf8374d1354d69ac3a93b2757a6eebe006375097e4dc527bad55e9.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/ff85e217093730e380740fbe164ef149b7314efa49b936a18c50145353e70385.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/7559a7c0fb66181c8d59f76b1c66a4749f16e85cf00a1481a90e0f29fd01ce89.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/9ccdf150d53b4eee734b1b675c230c7f637e636f96f7859c48ea9a43d277a462.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/d8af6d41def13891493f0653f52c8718af0ab2b98107ccc0b2740c703c2f3cb2.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/753beb93d72e3d413e6373fba6d1434da3b5f0c53c1e6b34c5818807525ea356.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/413e10d11b0b2bcac53e23189f0a0a49a3163e4002662e5c59e4ea31eae415fb.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/207ad8e8c7d63798df93c2985197d3760bfd21fa49d120fefa865b8090fb9832.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/5c785a709b6ae2fb0dd7fcb3a287fad18362c78f13c69fc7cc43a160c15c1000.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/9de5c9fe05cd8e0c32ad5424e4fab48cad7f75ed931a7dbaaaa63eebf1c3d640.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/d263a775a947c9caacd47fb6fb6e3b7464ba14b1e531f2cbf2d0c6eecd127f49.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/128f526387538c699aeb2861e38b83df8406d0dd0acd2800f986877d3ec521c8.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/c24ca58411ad0c9419cd5bc53e0d0c0ce723ae10665e09d2d6d7efca9d865d0f.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/af6ba956ded9fff1a6aef01d50453ea1da9574071f4d9f998950a1180a565b8a.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/a16b17184203515bba96eff353748d8794f65f02a3425af02379b0e9a0df05a4.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/ee9e5ff4917fea5b6cab5c1f13e60206117876b7549f0882e27c5d209f6c901f.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/f5b95357c937ae7e6079291fdf6c91664efccf2fef6996fbd01dc7532fa1c176.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/dd07351665be32d7e8a54462de771a8ae9e9af929c74dd7f357ad53054f5f62b.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/3b2f88f1db8675100400ade68d5f76968f9405961a425fcf2110e3713e37fd76.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/341646008ed6fc63a8bdcd1f020dc0597aab08a4f98582a526d45cda7e4c4107.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/4b9a1d2e325a86b968fc46b9166a3575a9edee18142b2271f8e5220f117ec042.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/f8c8fa4fe3f2dba88db41d89e605efa4ce77ab48a1de726109bef8e03903d14c.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/8b1b35e55c55981eb29ee2f4b5884bff29b13c9929d83e0167a5dda4865df578.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/86123c674ae652bc0894cb5a9e3df7521ca3274c66557b4e45b729af771211a7.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/5247873cd93eef77186c19cc03c0d02f4ded2e086b44c8ba251377d7227331d1.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/6b3f2949f5c6f89a3f474f5099316e01d036836192d912f7d8fe424b93cbdd4b.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/2f01bb07f109d72801bb28393f5785aa5c87a7776536c97d2b41c285e904eacd.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/68e692aab3756600c7e7017db3ea761931a92e613cc6d0ab10e81070c5ae06f3.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/5cb209655e871619bd65fe6beb8c36672bb9d8183e925ff70552d184697cc54f.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/abd13a11743abb798c1015a4d62c62b97066bd7cd3db4cc5f3ca8677c6813631.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/a503a9beb80b1231a5fb8518c8b022d49b924ad04b4288af5a8ea0713933a218.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/9d4b469fe920819952adfeb83532205cca1228abb885a2a65b207aaf24f00408.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/246727280db72a1fce0ecd2d081e3d83b34afdcf27094ec24720358d0880ef1a.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/616c0bc43d644acfe78ffce538ea2d23eb12e314630ca9731910dc05ac5c629e.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/8598365da8ff29a2151603e0f76012f1a538d5de04e1590646ab98fef89fecae.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/f49652eed9d2b136c2c30884fd6e0e118392b0d90b488276e3af7b028d26211c.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/4b9895ff18bb4876dbbd7c9d9d0fb4a91e47a06a66898dc4c305318f81eac772.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/2d31e2e7067e5d86e83306e5afe234d9875f98444f6fe50d9bf4778a13011e44.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/05929ca79920e55047e598efdea51ed74e17bb5b25db04abfa8c20346bcdd616.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/2a9f3b295af35bd264e6b000fc66ed4c33f7586f6fd4089b08e68464969fad3b.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/9067b2c0b0da624fedd6db2d72bd22872af28ec516414c67aaf9c9d2ba95ffbd.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/07e2ebdd3897dfa6c92d39fadad03849bfd0a5929b5258f6f8c1b74ae711a93b.webp"
+			},
+			{
+				"photo": "https://cdn.jsdelivr.net/gh/xy1225-boy/firefly-imgbed@main/img/web/gallery/1c86fd6507ddf44c5b41f051db2223ef7dd1fa0274700e3e3bf378476d8d527e.webp"
+			}
+		]
 	}
 ]
