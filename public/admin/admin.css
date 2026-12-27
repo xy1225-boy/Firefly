@@ -286,6 +286,51 @@ label input {
 .fields label:last-child {
 	grid-column: 1 / -1;
 }
+.file-picker {
+	position: relative;
+	display: inline-grid;
+	overflow: hidden;
+	min-width: 0;
+	border-radius: 10px;
+}
+.file-picker > button {
+	pointer-events: none;
+}
+.file-picker > input[type="file"] {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	cursor: pointer;
+	font-size: 16px;
+}
+.file-picker:focus-within {
+	outline: 2px solid var(--green);
+	outline-offset: 2px;
+}
+.file-picker:hover > button:not(.primary) {
+	background-color: var(--soft);
+}
+#file-help {
+	margin: 12px auto;
+	font-size: 14px;
+}
+#file-help summary {
+	color: var(--green);
+	cursor: pointer;
+}
+#file-help input {
+	max-width: 100%;
+	min-width: 0;
+}
+@media (pointer: coarse) {
+	.file-picker { min-height: 44px; }
+}
 .cover {
 	display: grid;
 	grid-template-rows: 1fr auto;

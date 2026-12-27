@@ -1,4 +1,38 @@
 import { imageHost } from "./github.js";
+
+/** Keep a real file control under the user's tap, including on mobile WebViews. */
+export function bindPicker(
+	button,
+	action,
+	{ accept = "image/*", multiple = false } = {},
+) {
+	const wrap = document.createElement("div");
+	wrap.className = "file-picker";
+	const input = document.createElement("input");
+	input.type = "file";
+	input.accept = accept;
+	input.multiple = multiple;
+	input.setAttribute(
+		"aria-label",
+		button.getAttribute("aria-label") || button.textContent.trim(),
+	);
+	button.tabIndex = -1;
+	button.setAttribute("aria-hidden", "true");
+	button.replaceWith(wrap);
+	wrap.append(button, input);
+	onSelection(input, action);
+}
+
+export function onSelection(input, action) {
+	input.oninput = (event) => event.stopPropagation();
+	input.onchange = (event) => {
+		event.stopPropagation();
+		const files = Array.from(input.files);
+		input.value = "";
+		if (files.length) action(files);
+	};
+}
+
 const MB = 1024 * 1024;
 const photoTypes = {
 	"image/jpeg": "jpg",

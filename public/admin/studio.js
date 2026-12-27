@@ -1,4 +1,4 @@
-import { blobAsset, upload } from "./media.js";
+import { bindPicker, blobAsset, upload } from "./media.js?v=mobile3";
 import { blog, blogBranch, owner } from "./github.js";
 import { renderPreview } from "./writing.js";
 
@@ -106,15 +106,9 @@ export async function initStudio(github, { run, status, committed }) {
 		};
 	};
 	function picker(button, target, audio = false) {
-		button.onclick = () => {
-			const file = document.createElement("input");
-			file.type = "file";
-			file.accept = audio
-				? ".mp3,.m4a,.ogg"
-				: "image/jpeg,image/png,image/webp,image/avif";
-			file.onchange = () => {
-				const selected = file.files[0];
-				if (!selected) return;
+		bindPicker(
+			button,
+			([selected]) => {
 				run(async () => {
 					if (audio) target.value = await blobAsset(github, selected, status);
 					else
@@ -124,9 +118,9 @@ export async function initStudio(github, { run, status, committed }) {
 					target.dispatchEvent(new Event("input", { bubbles: true }));
 					status("已上传到公开仓库，请保存当前页面。");
 				});
-			};
-			file.click();
-		};
+			},
+			audio ? { accept: ".mp3,.m4a,.ogg" } : {},
+		);
 	}
 	fill(home, data.home);
 	for (const block of home.querySelectorAll("[data-picture]")) {

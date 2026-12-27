@@ -1,7 +1,7 @@
-import { initStudio, hasChanges } from "./studio.js";
+import { initStudio, hasChanges } from "./studio.js?v=mobile3";
 import { GitHub, images, owner } from "./github.js";
-import { upload } from "./media.js?v=multi1";
-import { clearRecovery, showRecovery, transfer } from "./queue.js?v=multi1";
+import { bindPicker, onSelection, upload } from "./media.js?v=mobile3";
+import { clearRecovery, showRecovery, transfer } from "./queue.js?v=mobile3";
 import {
 	imageURL,
 	readArticle,
@@ -227,15 +227,6 @@ for (const button of document.querySelectorAll("[data-mark]")) {
 		);
 	};
 }
-function choose(input, action) {
-	input.value = "";
-	input.onchange = () => {
-		const files = Array.from(input.files);
-		input.value = "";
-		if (files.length) action(files);
-	};
-	input.click();
-}
 function articleImages(files, retry = false) {
 	const again = $("#post-retry-queue");
 	if (
@@ -274,25 +265,16 @@ function articleImages(files, retry = false) {
 		else status("图片已按选择顺序插入，请保存文章。");
 	});
 }
-$("#cover-button").onclick = () =>
-	choose($("#cover-file"), (files) =>
-		run(async () => {
-			const [photo] = await upload(
-				github,
-				files,
-				"posts",
-				"photo",
-				true,
-				status,
-			);
-			field(article, "image").value = photo.photo;
-			postDirty = true;
-			updatePreview();
-			status("已上传封面，请保存文章。");
-		}),
-	);
-$("#insert").onclick = () =>
-	choose($("#pictures"), (files) => articleImages(files));
+bindPicker($("#cover-button"), (files) =>
+	run(async () => {
+		const [photo] = await upload(github, files, "posts", "photo", true, status);
+		field(article, "image").value = photo.photo;
+		postDirty = true;
+		updatePreview();
+		status("已上传封面，请保存文章。");
+	}),
+);
+bindPicker($("#insert"), (files) => articleImages(files), { multiple: true });
 body.onpaste = (e) => {
 	const files = [...e.clipboardData.files].filter((f) =>
 		f.type.startsWith("image/"),
@@ -413,9 +395,10 @@ function renderMedia() {
 			b.title = title;
 			b.setAttribute("aria-label", title);
 			b.onclick = () => {
-				if (!busy) fn();
+				if (!busy) fn?.();
 			};
 			actions.append(b);
+			return b;
 		}
 		const move = (to) => {
 			media.splice(to, 0, ...media.splice(index, 1));
@@ -441,10 +424,10 @@ function renderMedia() {
 			cover = thumb(item);
 			changed();
 		});
-		button("替换", () =>
-			choose($("#media"), (files) =>
-				addMedia(files, kind === "实况" ? "live" : "normal", index),
-			),
+		bindPicker(
+			button("替换", null),
+			(files) => addMedia(files, kind === "实况" ? "live" : "normal", index),
+			{ accept: "image/*,video/mp4", multiple: kind === "实况" },
 		);
 		button("移除", () => {
 			if (
@@ -505,7 +488,6 @@ async function enqueue(
 		again.onclick = again.hidden
 			? null
 			: () => enqueue(result.remaining, original, true);
-		$("#media").value = "";
 		shouldPublish = publish && !result.reason && albumDirty;
 		$("#publish-when-ready").checked = false;
 		if (!result.storageOK)
@@ -550,13 +532,12 @@ function addMedia(files, mode = "normal", index) {
 		status("已上传至公开图床，重复项自动跳过。请保存相册。");
 	});
 }
-$("#add").onclick = () => choose($("#media"), (files) => addMedia(files));
-$("#add-photos").onclick = () =>
-	choose($("#album-pictures"), (files) => enqueue(files));
-$("#live").onclick = () =>
-	choose($("#media"), (files) => addMedia(files, "live"));
-$("#album-cover-button").onclick = () =>
-	choose($("#album-cover-file"), (files) => addMedia(files, "photo"));
+const mixedMedia = { accept: "image/*,video/mp4", multiple: true };
+bindPicker($("#add"), (files) => addMedia(files), mixedMedia);
+bindPicker($("#add-photos"), (files) => enqueue(files), { multiple: true });
+bindPicker($("#live"), (files) => addMedia(files, "live"), mixedMedia);
+bindPicker($("#album-cover-button"), (files) => addMedia(files, "photo"));
+onSelection($("#file-fallback"), (files) => enqueue(files));
 $("#auto-cover").onclick = () => {
 	cover = "";
 	changed();
@@ -608,7 +589,7 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
 			run(async () => {
 				status("正在读取追剧书架…");
-				const { initShelf } = await import("./dramas.js?v=shelf2");
+				const { initShelf } = await import("./dramas.js?v=mobile3");
 				shelf ??= initShelf(github, { run, status, committed, upload });
 				await shelf.load();
 			});
@@ -665,11 +646,7 @@ login.onsubmit = async (e) => {
 		$('[data-panel="dramas"]').click();
 };
 $("#logout").onclick = () => {
-	if (
-		unsaved() &&
-		!confirm("退出将丢失未保存的修改，确定退出？")
-	)
-		return;
+	if (unsaved() && !confirm("退出将丢失未保存的修改，确定退出？")) return;
 	github.close();
 	github = undefined;
 	postDirty = false;

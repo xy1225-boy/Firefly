@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=shelf2" />
-		<script type="module" src="./admin.js?v=shelf2"></script>
+		<link rel="stylesheet" href="./admin.css?v=mobile3" />
+		<script type="module" src="./admin.js?v=mobile3"></script>
 	</head>
 	<body>
 		<header>
@@ -105,12 +105,6 @@
 								<button type="button" id="cover-button">
 									<img id="cover" alt="" hidden /><span>＋ 上传或更换封面</span>
 								</button>
-								<input
-									id="cover-file"
-									type="file"
-									accept="image/jpeg,image/png,image/webp,image/avif"
-									hidden
-								/>
 								<input name="image" type="text" aria-label="封面地址" placeholder="粘贴图片链接或清空移除" />
 							</div>
 						</div>
@@ -121,7 +115,6 @@
 									><button type="button" data-mark="bold"><b>B</b></button
 									><button type="button" data-mark="link">链接</button>
 									<button type="button" id="insert">＋ 多选图片</button>
-									<input id="pictures" type="file" accept="image/*" multiple hidden />
 								</div>
 								<textarea
 									required
@@ -173,12 +166,6 @@
 								<button type="button" id="album-cover-button">
 									<img id="album-cover" alt="" hidden /><span>＋ 单独上传封面</span>
 								</button>
-								<input
-									id="album-cover-file"
-									type="file"
-									accept="image/jpeg,image/png,image/webp,image/avif"
-									hidden
-								/>
 								<button type="button" id="auto-cover">恢复自动封面</button>
 							</div>
 						</div>
@@ -193,17 +180,21 @@
 							<div id="drop">
 								<div class="row">
 									<button type="button" id="add-photos" class="primary">＋ 多选照片</button>
-									<input type="file" id="album-pictures" accept="image/*" multiple hidden />
 									<button type="button" id="add">＋ 照片 / 视频</button
 									><button type="button" id="live">＋ 实况照片</button>
 								</div>
 								<p>
-									电脑上按住 Ctrl 或 Shift 多选，也可一次拖入整组照片。实况请同时选择一张照片和一段对应视频。
+									手机可直接从相册选图，电脑支持多选和拖入。实况请同时选择一张照片和一段对应视频。
 								</p>
 								<small
 									>可整批选择，后台自动分批上传。支持 JPG、PNG、WebP、AVIF 和 MP4。单张照片处理前 ≤ 30
 									MB，单个上传文件 ≤ 18 MB。原图可能包含定位信息。</small
 								>
+								<details id="file-help">
+									<summary>点上传没反应？使用系统文件选择器</summary>
+									<p>如果仍打不开，请用 Safari 或 Chrome 等系统浏览器打开后台。微信等内置浏览器可能限制文件选择。</p>
+									<label>添加照片或 MP4 视频<input type="file" id="file-fallback" multiple /></label>
+								</details>
 								<label class="switch auto-option"
 									><input
 										id="publish-when-ready"
@@ -238,13 +229,6 @@
 									<ul></ul>
 								</details>
 							</section>
-							<input
-								id="media"
-								type="file"
-								multiple
-								accept="image/jpeg,image/png,image/webp,image/avif,video/mp4"
-								hidden
-							/>
 							<div id="items"></div>
 						</div>
 						<div class="row footer">

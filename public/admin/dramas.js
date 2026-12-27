@@ -1,3 +1,4 @@
+import { bindPicker } from "./media.js?v=mobile3";
 const path = "src/config/dramas.json";
 const categoriesPath = "src/config/dramaCategories.json";
 const $ = (id) => document.getElementById("drama-" + id);
@@ -171,30 +172,22 @@ export function initShelf(github, { run, status, committed, upload }) {
 		dirty = true;
 		if (["title", "cover", "status"].includes(event.target.name)) preview();
 	};
-	$("upload").onclick = () => {
-		const input = document.createElement("input");
-		input.type = "file";
-		input.accept = "image/jpeg,image/png,image/webp,image/avif";
-		input.onchange = () => {
-			const file = input.files[0];
-			if (!file) return;
-			run(async () => {
-				const [item] = await upload(
-					github,
-					[file],
-					"dramas",
-					"photo",
-					false,
-					status,
-				);
-				field("cover").value = item.photo;
-				dirty = true;
-				preview();
-				status("封面已上传到公开图床，发布后才会显示在书架上。");
-			});
-		};
-		input.click();
-	};
+	bindPicker($("upload"), ([file]) => {
+		run(async () => {
+			const [item] = await upload(
+				github,
+				[file],
+				"dramas",
+				"photo",
+				false,
+				status,
+			);
+			field("cover").value = item.photo;
+			dirty = true;
+			preview();
+			status("封面已上传到公开图床，发布后才会显示在书架上。");
+		});
+	});
 
 	form.onsubmit = (event) => {
 		event.preventDefault();
