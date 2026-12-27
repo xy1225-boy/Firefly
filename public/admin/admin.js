@@ -1,6 +1,6 @@
 import { initStudio, hasChanges } from "./studio.js?v=mobile3";
 import { linkedFiles, saveArticle, stageFiles } from "./attachments.js?v=attach1";
-import { GitHub, images, owner } from "./github.js?v=fast1";
+import { GitHub, images, owner } from "./github.js?v=studio1";
 import { bindPicker, onSelection, upload } from "./media.js?v=mobile3";
 import { clearRecovery, showRecovery, transfer } from "./queue.js?v=fast1";
 import {
@@ -617,8 +617,19 @@ album.onsubmit = (e) => {
 		committed("相册已提交，等待网站构建。", result);
 	});
 };
+let closePrivatePanel;
+function clearPrivatePanel() {
+	closePrivatePanel?.();
+	closePrivatePanel = undefined;
+}
+window.addEventListener("pagehide", clearPrivatePanel);
+window.addEventListener("pageshow", (event) => {
+	if (event.persisted && github)
+		$('#tabs [aria-pressed="true"]:is([data-panel="messages"],[data-panel="traffic"])')?.click();
+});
 for (const tab of document.querySelectorAll("[data-panel]")) {
 	tab.onclick = () => {
+		clearPrivatePanel();
 		for (const audio of document.querySelectorAll("audio")) audio.pause();
 		status("");
 		for (const t of document.querySelectorAll("[data-panel]")) {
@@ -627,14 +638,14 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 		}
 		if (tab.dataset.panel === "traffic") {
 			run(async () => {
-				const { initTraffic } = await import("./traffic.js?v=traffic1");
-				initTraffic();
+				const { initTraffic } = await import("./traffic.js?v=studio1");
+				closePrivatePanel = initTraffic(github);
 			});
 		}
 		if (tab.dataset.panel === "messages") {
 			run(async () => {
-				const { initMessages } = await import("./messages.js?v=guest1");
-				initMessages();
+				const { initMessages } = await import("./messages.js?v=studio1");
+				closePrivatePanel = initMessages(github);
 			});
 		}
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
@@ -702,6 +713,7 @@ login.onsubmit = async (e) => {
 };
 $("#logout").onclick = () => {
 	if (unsaved() && !confirm("退出将丢失未保存的修改，确定退出？")) return;
+	clearPrivatePanel();
 	github.close();
 	github = undefined;
 	postDirty = false;

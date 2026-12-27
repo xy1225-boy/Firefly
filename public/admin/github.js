@@ -1,3 +1,5 @@
+import { studioKey } from "./studio-key.js?v=studio1";
+
 export const owner = "xy1225-boy";
 export const blog = "Firefly";
 export const images = "firefly-imgbed";
@@ -33,6 +35,25 @@ export class GitHub {
 	close() {
 		this.#pending.abort();
 		this.#token = "";
+	}
+
+	async studioRequest(service, options = {}, query = "") {
+		const url = service === "traffic"
+			? "https://stats.xusun.eu.cc/report"
+			: "https://guestbook.xusun.eu.cc/manage";
+		const key = await studioKey(this.#token, service);
+		return fetch(url + (query ? "?" + query : ""), {
+			...options,
+			headers: { ...options.headers, Authorization: "Bearer " + key },
+			credentials: "omit",
+			cache: "no-store",
+			redirect: "error",
+			signal: AbortSignal.any([
+				this.#pending.signal,
+				AbortSignal.timeout(20000),
+				...(options.signal ? [options.signal] : []),
+			]),
+		});
 	}
 
 	async request(path, { method = "GET", body, allowMissing = false } = {}) {

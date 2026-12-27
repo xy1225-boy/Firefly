@@ -1,36 +1,27 @@
-const endpoint = "https://guestbook.xusun.eu.cc/manage";
 const $ = (s) => document.querySelector(s);
-let initialized = false;
-
-export function initMessages() {
-	if (initialized) return;
-	initialized = true;
-	const login = $("#message-login"), tools = $("#message-tools");
+export function initMessages(github) {
+	const tools = $("#message-tools");
 	const status = $("#message-status"), list = $("#message-list");
 	const filter = tools.querySelector("select"), more = $("#message-more");
-	let key = "", next = null, busy = false;
+	let next = null, busy = false;
+	const controller = new AbortController();
 	function lock() {
-		key = "";
-		next = null;
-		login.reset();
+		controller.abort();
 		list.replaceChildren();
-		tools.hidden = more.hidden = true;
-		login.hidden = false;
+		more.hidden = true;
 		status.textContent = "";
 	}
 	async function request(action) {
 		const query = new URLSearchParams({ view: filter.value });
 		if (next) query.set("before", next);
-		const response = await fetch(endpoint + "?" + query, {
+		const response = await github.studioRequest("guestbook", {
 			method: action ? "POST" : "GET",
-			headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json" },
 			body: action ? JSON.stringify(action) : undefined,
-			redirect: "error",
-			signal: AbortSignal.timeout(20000),
-		});
+			signal: controller.signal,
+		}, query);
 		if (response.status === 401) {
-			lock();
-			throw new Error("留言管理密钥不正确。");
+			throw new Error("当前令牌未绑定留言管理，请使用已绑定的后台令牌登录。");
 		}
 		if (!response.ok) throw new Error("留言服务暂时不可用。");
 		return response.json();
@@ -62,7 +53,7 @@ export function initMessages() {
 		return box;
 	}
 	async function load(append = false, action) {
-		if (busy || !key) return;
+		if (busy || controller.signal.aborted) return;
 		busy = true;
 		if (!append) {
 			next = null;
@@ -75,26 +66,20 @@ export function initMessages() {
 		try {
 			if (action) await request(action);
 			const page = await request();
-			login.hidden = true;
-			tools.hidden = false;
+			if (controller.signal.aborted) return;
 			for (const item of page.items) list.append(card(item));
 			next = page.next;
 			more.hidden = !next;
 			status.textContent = list.childElementCount ? "" : "暂无留言。";
 		} catch (error) {
-			status.textContent = error.message + " 请刷新核对。";
+			if (!controller.signal.aborted) status.textContent = error.message;
 		} finally {
 			busy = false;
 			for (const c of controls) c.disabled = false;
 		}
 	}
-	login.onsubmit = (event) => {
-		event.preventDefault();
-		key = login.querySelector("input").value.trim();
-		login.reset();
-		return load();
-	};
-	$("#message-lock").onclick = lock;
 	$("#message-refresh").onclick = filter.onchange = () => load();
 	more.onclick = () => load(true);
+	load();
+	return lock;
 }

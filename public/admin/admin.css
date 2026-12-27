@@ -2,14 +2,12 @@
 	padding: clamp(14px, 2vw, 26px);
 	margin-bottom: 16px;
 }
-#messages .row, #message-login, #traffic-login, #traffic .row {
+#messages .row, #traffic .row {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 10px;
 }
-#message-login, #traffic-login { align-items: end; }
-#message-login label, #traffic-login label { flex: 1 1 270px; }
 #messages select { width: auto; }
 #messages h1, #message-status { margin: 14px 0; }
 #message-list .card { overflow-wrap: anywhere; }

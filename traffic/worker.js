@@ -46,9 +46,11 @@ function allowed(request, env) {
 	const token = request.headers
 		.get("Authorization")
 		?.match(/^Bearer ([a-f0-9]{64})$/i)?.[1];
-	if (!token || !/^[a-f0-9]{64}$/i.test(env.REPORT_KEY || "")) return false;
+	if (!token) return false;
 	const encode = (s) => new TextEncoder().encode(s);
-	return timingSafeEqual(encode(token), encode(env.REPORT_KEY));
+	return [env.STUDIO_KEY, env.REPORT_KEY].some((key) =>
+		/^[a-f0-9]{64}$/i.test(key || "") && timingSafeEqual(encode(token), encode(key)),
+	);
 }
 export default {
 	async fetch(request, env) {

@@ -43,44 +43,31 @@ function show(data) {
 		el("rows").append(tr);
 	}
 	el("empty").hidden = data.recent.length > 0;
-	el("login").hidden = true;
 	el("report").hidden = false;
 	plot(data.series.slice(-Number(el("days").value)));
 }
 
-export function initTraffic() {
-	const form = el("login");
-	if (form.onsubmit) return;
-	const input = form.querySelector("input");
-	let key = "",
-		data,
-		controller;
+export function initTraffic(github) {
+	let data, controller;
 	function lock() {
 		controller?.abort();
-		key = "";
 		data = null;
-		form.reset();
-		form.hidden = false;
 		el("report").hidden = true;
 		for (const id of ["rows", "chart", "today", "total", "status", "note"])
 			el(id).replaceChildren();
 	}
 	async function refresh() {
 		controller?.abort();
+		el("retry").hidden = true;
 		controller = new AbortController();
 		const signal = controller.signal;
 		el("status").textContent = "正在读取统计…";
 		try {
-			const response = await fetch("https://stats.xusun.eu.cc/report", {
-				headers: { Authorization: "Bearer " + key },
-				credentials: "omit",
-				redirect: "error",
-				cache: "no-store",
-				signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-			});
+			const response = await github.studioRequest("traffic", { signal });
+			if (signal.aborted) return;
 			if (response.status === 401) {
 				lock();
-				el("status").textContent = "统计密钥不正确。";
+				el("status").textContent = "当前令牌未绑定访问统计，请使用已绑定的后台令牌登录。";
 				return;
 			}
 			if (!response.ok) throw Error();
@@ -94,27 +81,17 @@ export function initTraffic() {
 				" · " +
 				(data.start ? "自 " + data.start + " 起统计" : "等待首次访问");
 		} catch {
-			if (!signal.aborted)
-				el("status").textContent =
-					"统计服务未连接，请检查部署或稍后刷新。" +
+			if (signal.aborted) return;
+			el("retry").hidden = !!data;
+			el("status").textContent =
+				"统计服务未连接，请检查部署或稍后刷新。" +
 					(data ? "下方为上次结果。" : "");
 		}
 	}
-	form.onsubmit = (e) => {
-		e.preventDefault();
-		const candidate = input.value.trim();
-		input.value = "";
-		if (!/^[a-f0-9]{64}$/i.test(candidate)) {
-			el("status").textContent = "请输入独立的 64 位十六进制统计密钥。";
-			return;
-		}
-		key = candidate;
-		refresh();
-	};
 	el("days").onchange = () =>
 		data && plot(data.series.slice(-Number(el("days").value)));
 	el("refresh").onclick = refresh;
-	el("lock").onclick = lock;
-	document.getElementById("logout").addEventListener("click", lock);
-	window.addEventListener("pagehide", lock);
+	el("retry").onclick = refresh;
+	refresh();
+	return lock;
 }

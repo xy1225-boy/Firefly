@@ -32,7 +32,8 @@ export default {
 		};
 		const reply = (status, data = {}) => Response.json(data, { status, headers });
 		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-		if (manage && !authorized(request, env.GUESTBOOK_KEY)) return reply(401);
+		if (manage && !authorized(request, env.STUDIO_KEY) && !authorized(request, env.GUESTBOOK_KEY))
+			return reply(401);
 		const db = env.DB;
 		const now = Math.floor(Date.now() / 1000);
 		if (request.method === "GET") {
