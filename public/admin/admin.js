@@ -1,4 +1,5 @@
 import { initStudio, hasChanges } from "./studio.js?v=mobile3";
+import { linkedFiles, saveArticle, stageFiles } from "./attachments.js?v=attach1";
 import { GitHub, images, owner } from "./github.js?v=fast1";
 import { bindPicker, onSelection, upload } from "./media.js?v=mobile3";
 import { clearRecovery, showRecovery, transfer } from "./queue.js?v=fast1";
@@ -8,7 +9,7 @@ import {
 	renderPreview,
 	serialize,
 	tags,
-} from "./writing.js";
+} from "./writing.js?v=attach1";
 
 const $ = (s) => document.querySelector(s);
 const article = $("#article"),
@@ -18,6 +19,7 @@ const postPicker = $("#post-picker"),
 	albumPicker = $("#album-picker");
 const field = (form, key) => form.elements.namedItem(key);
 const body = field(article, "body");
+const pending = new Map();
 const postsPath = "src/content/posts",
 	albumsPath = "src/config/gallery/web-albums.json";
 const feedback = $("#feedback");
@@ -124,16 +126,23 @@ function picture(img, src) {
 }
 function updatePreview() {
 	clearTimeout(previewTimer);
+	const attachments = linkedFiles(pending, body.value);
+	const state = $("#attachment-state");
+	state.hidden = !pending.size;
+	state.textContent = attachments.length
+		? "待上传 " + attachments.length + " 个 · " + attachments.map((item) => item.file.name).join("、") + "。删除正文中的链接即可取消，上传失败可再次保存。"
+		: "已取消附件上传，保存前可撤销删除。";
 	const url = imageURL(field(article, "image").value.trim());
 	if ($("#cover").getAttribute("src") !== url) picture($("#cover"), url);
 	$("#count").textContent = body.value.replace(/\s/gu, "").length + " 字";
 	previewTimer = setTimeout(
 		() =>
-			renderPreview($("#preview"), field(article, "title").value, body.value),
+			renderPreview($("#preview"), field(article, "title").value, body.value, attachments),
 		160,
 	);
 }
 function loadPost(file) {
+	pending.clear();
 	postTransfer.hidden = true;
 	$("#post-retry-queue").onclick = null;
 	editing = file;
@@ -194,11 +203,14 @@ article.onsubmit = (event) => {
 		const source = serialize(values, editing, draft);
 		const parsed = readArticle(source);
 		status("正在提交文章…");
-		const result = await github.save(
+		const result = await saveArticle(
+			github,
 			postsPath + "/" + filename,
 			source,
 			draft ? "content: save draft" : "content: publish article",
 			editing?.sha,
+			linkedFiles(pending, values.body),
+			status,
 		);
 		if (!editing) postPicker.add(new Option(filename, filename));
 		loadPost({ ...parsed, filename, sha: result.content.sha });
@@ -275,6 +287,29 @@ bindPicker($("#cover-button"), (files) =>
 	}),
 );
 bindPicker($("#insert"), (files) => articleImages(files), { multiple: true });
+function addAttachments(files) {
+	const at = body.selectionEnd;
+	return run(async () => {
+		const previous = new Set(pending.keys());
+		const items = await stageFiles(files, pending, status);
+		const linked = new Set(linkedFiles(pending, body.value));
+		for (const item of items) {
+			if (linked.has(item) && !previous.has(item.path)) pending.delete(item.path);
+		}
+		const links = items.filter((item) => !linked.has(item));
+		if (!links.length) return status("这些附件已在正文中。");
+		const before = body.value.slice(0, at);
+		const after = body.value.slice(at);
+		const text = (before && !before.endsWith("\n\n") ? "\n\n" : "") +
+			links.map((item) => item.link).join("\n\n") +
+			(after.startsWith("\n\n") ? "" : "\n\n");
+		body.setRangeText(text, at, at, "end");
+		postDirty = true;
+		updatePreview();
+		status("已插入附件链接，保存草稿或发布时才会公开上传。");
+	});
+}
+bindPicker($("#attach"), addAttachments, { accept: "", multiple: true });
 body.onpaste = (e) => {
 	const files = [...e.clipboardData.files].filter((f) =>
 		f.type.startsWith("image/"),
@@ -300,7 +335,11 @@ function dropArea(el, action) {
 		}
 	};
 }
-dropArea(body, (files) => articleImages(files));
+dropArea(body, (files) =>
+	files.every((file) => file.type.startsWith("image/"))
+		? articleImages(files)
+		: addAttachments(files),
+);
 dropArea($("#drop"), (files) => addMedia(files));
 
 function mergedAlbums() {

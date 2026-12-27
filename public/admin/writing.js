@@ -83,7 +83,7 @@ const allowed = new Set(
 		" ",
 	),
 );
-function copy(node, parent) {
+function copy(node, parent, downloads) {
 	if (node.nodeType === Node.TEXT_NODE) {
 		parent.append(node.data);
 		return;
@@ -99,22 +99,31 @@ function copy(node, parent) {
 	}
 	if (node.tagName === "A") {
 		const href = node.getAttribute("href") ?? "";
-		if (/^https?:\/\//iu.test(href)) {
+		if (/^\/downloads\/[\w%./-]+$/u.test(href) && !href.includes("..")) {
+			if (downloads.has(href)) {
+				el.append("待上传 · ");
+			} else {
+				el.href = "https://blog.xusun.eu.cc" + href;
+				el.target = "_blank";
+				el.rel = "noopener noreferrer";
+			}
+		} else if (/^https?:\/\//iu.test(href)) {
 			el.href = href;
 			el.target = "_blank";
 			el.rel = "noopener noreferrer";
 		}
 	}
-	for (const child of node.childNodes) copy(child, el);
+	for (const child of node.childNodes) copy(child, el, downloads);
 	parent.append(el);
 }
-export function renderPreview(target, title, body) {
+export function renderPreview(target, title, body, attachments = []) {
 	const template = document.createElement("template");
 	template.innerHTML = marked.parse(body, { async: false });
 	const fragment = document.createDocumentFragment();
 	const heading = document.createElement("h1");
 	heading.textContent = title || "未命名文章";
 	fragment.append(heading);
-	for (const child of template.content.childNodes) copy(child, fragment);
+	const downloads = new Set(attachments.map(({ path }) => encodeURI(path)));
+	for (const child of template.content.childNodes) copy(child, fragment, downloads);
 	target.replaceChildren(fragment);
 }

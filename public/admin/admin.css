@@ -433,6 +433,23 @@ label input {
 .pane + .pane {
 	border-left: 1px solid var(--line);
 }
+.attachment-bar {
+	margin-top: 18px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+	padding: 14px 20px;
+}
+.attachment-bar small {
+	flex: 1 1 230px;
+	overflow-wrap: anywhere;
+	line-height: 1.65;
+}
+#attachment-state {
+	flex-basis: 100%;
+	color: var(--green);
+}
 .tools {
 	height: 55px;
 	padding: 0 20px;

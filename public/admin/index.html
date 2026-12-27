@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=traffic1" />
-		<script type="module" src="./admin.js?v=fast1"></script>
+		<link rel="stylesheet" href="./admin.css?v=attach1" />
+		<script type="module" src="./admin.js?v=attach1"></script>
 	</head>
 	<body>
 		<header>
@@ -108,6 +108,11 @@
 								</button>
 								<input name="image" type="text" aria-label="封面地址" placeholder="粘贴图片链接或清空移除" />
 							</div>
+						</div>
+						<div class="attachment-bar card">
+							<button id="attach" type="button">＋ 添加附件</button>
+							<small>可多选 PDF、Word、PPT、Excel、ZIP、音视频等，单个 ≤ 18 MB，合计 ≤ 60 MB。保存草稿或发布时附件会公开。</small>
+							<small id="attachment-state" role="status" hidden></small>
 						</div>
 						<div class="split card">
 							<div class="pane">
