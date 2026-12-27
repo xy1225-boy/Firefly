@@ -6,6 +6,7 @@ import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { url } from "@/utils/url-utils";
 import "@/styles/banner-home.css";
 import { getSortedPosts } from "@/utils/content-utils";
 export const getStaticPaths = (async ({ paginate }) => {
@@ -28,6 +29,18 @@ const heading =
 ---
 
 <MainGridLayout heading={heading}>
+  <nav class="journal-index card-base" aria-label="生活记录">
+    <h2>
+      <svg width="41" height="26" viewBox="0 0 41 26" fill="none" aria-hidden="true">
+        <circle cx="27" cy="8" r="5.2" fill="#e6a554" />
+        <path d="M2 20 14 6l11 14M20 14l3-3 8 9m-3-4 4-5 7 9M2 20h37M9 24h17" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>
+      {page.currentPage === 1 ? "最新随笔" : "往期随笔"}
+    </h2>
+    <a href={url("/gallery/")}>相册</a>
+    <a href={url("/dramas/")}>追剧书架</a>
+    <a href={url("/archive/")}>归档<span aria-hidden="true"> ↗</span></a>
+  </nav>
   <PostPage page={page} />
   {
     page.total > page.size && (

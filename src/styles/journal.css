@@ -1,0 +1,220 @@
+/* 晓阳的生活随笔。沿用站点色相与昼夜主题。 */
+:root {
+	--journal-serif: Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, serif;
+	--journal-ink: oklch(29% 0.025 var(--hue));
+	--journal-secondary: oklch(48% 0.023 var(--hue));
+	--journal-accent: oklch(45% 0.09 var(--hue));
+}
+:root.dark {
+	--journal-ink: oklch(94% 0.012 var(--hue));
+	--journal-secondary: oklch(76% 0.025 var(--hue));
+	--journal-accent: oklch(80% 0.095 var(--hue));
+}
+
+/* 按菜单实际剩余宽度分配间距，保留搜索栏和全部七个入口。 */
+.journal-menu {
+	container: journal-menu / inline-size;
+}
+#navbar .journal-menu > [data-dropdown] > .btn-plain {
+	white-space: nowrap;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	padding-inline: clamp(0.5rem, 1.35cqi, 1rem);
+}
+#navbar .journal-menu > [data-dropdown] > .dropdown-trigger {
+	padding-right: 1.8rem;
+}
+#navbar .journal-menu .navbar-icon {
+	margin-right: 0;
+}
+@container journal-menu (max-width: 48rem) {
+	#navbar .journal-menu .btn-plain > div > svg {
+		display: none;
+	}
+}
+@container journal-menu (max-width: 33rem) {
+	#navbar .journal-menu > [data-dropdown] > .btn-plain {
+		font-size: 0.875rem;
+		padding-inline: 0.375rem;
+	}
+	#navbar .journal-menu > [data-dropdown] > .dropdown-trigger {
+		padding-right: 1.5rem;
+	}
+}
+
+/* 山景上用柔和的局部遮罩固定文字对比度。 */
+body.is-home .banner-home-text-overlay {
+	background: radial-gradient(ellipse at 50% 52%, rgb(9 25 30 / 42%), transparent 70%);
+}
+body.is-home .banner-home-text-overlay .banner-title {
+	font-family: var(--journal-serif);
+	font-weight: 500;
+	letter-spacing: -0.035em;
+	text-shadow: 0 3px 18px rgb(7 20 27 / 48%);
+	text-wrap: balance;
+}
+body.is-home .banner-home-text-overlay .banner-subtitle {
+	font-family: var(--journal-serif);
+	letter-spacing: 0.075em;
+	font-size: clamp(0.95rem, 1.45vw, 1.3rem) !important;
+	line-height: 1.7;
+	text-wrap: balance;
+	color: white;
+}
+body.is-home .banner-links .banner-link {
+	background: rgb(13 31 35 / 25%);
+	border-color: rgb(255 255 255 / 32%);
+}
+body.is-home .banner-links .banner-link:hover {
+	background: rgb(13 31 35 / 52%);
+}
+
+/* 只在随笔列表用刊头替换重复的分类栏，切换内页时恢复原栏。 */
+#content-column:has(.journal-index) > #category-bar-wrapper {
+	display: none;
+}
+.journal-index {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.25rem clamp(0.875rem, 1.6vw, 1.625rem);
+	margin-bottom: 1rem;
+	padding: 0.6rem clamp(1rem, 2vw, 1.875rem);
+	color: var(--journal-ink);
+}
+.journal-index h2 {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-right: auto;
+	font: 700 1.35rem/1.4 var(--journal-serif);
+	letter-spacing: 0.07em;
+}
+.journal-index svg,
+.journal-index span {
+	color: var(--journal-accent);
+}
+.journal-index a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	gap: 0.25rem;
+	font-size: 0.9rem;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.journal-index a:hover,
+.journal-index a:focus-visible {
+	color: var(--journal-accent);
+	text-decoration: underline;
+	text-underline-offset: 0.4em;
+}
+@media (max-width: 480px) {
+	.journal-index {
+		padding: 0.35rem 0.875rem;
+		gap: 0.7rem;
+	}
+	.journal-index h2 {
+		font-size: 1.1rem;
+		gap: 0.5rem;
+	}
+	.journal-index svg {
+		width: 1.8rem;
+	}
+	.journal-index a {
+		font-size: 0.85rem;
+	}
+}
+@media (max-width: 360px) {
+	.journal-index svg,
+	.journal-index span {
+		display: none;
+	}
+}
+
+/* 保留文章列表切换、置顶、无封面与瀑布流模式。 */
+#main-grid :is(.journal-index, .post-card-wrapper, #post-container, drama-shelf) {
+	box-shadow: 0 4px 16px rgb(13 51 39 / 4%), inset 0 0 0 1px var(--line-divider);
+}
+#post-list-container .post-card-title {
+	font-family: var(--journal-serif);
+	color: var(--journal-ink);
+	text-wrap: pretty;
+	letter-spacing: 0.012em;
+	line-height: 1.45 !important;
+}
+#post-list-container .post-card-title:hover,
+#post-list-container .post-card-title:focus-visible {
+	color: var(--journal-accent);
+}
+#post-list-container .post-card-title::before {
+	display: none !important;
+}
+#post-list-container .description {
+	line-height: 1.85;
+	text-wrap: pretty;
+}
+#post-list-container .meta-icon {
+	background: transparent;
+	color: var(--journal-accent);
+	width: auto;
+	height: auto;
+}
+#post-list-container :is(.card-header-meta, .post-card-bottom-tags) .text-50:not(:hover) {
+	color: var(--journal-secondary);
+}
+#post-list-container .post-card-image img {
+	transition: transform 500ms ease;
+}
+#post-list-container .post-card-image:hover img {
+	transform: scale(1.035);
+}
+@media (min-width: 768px) {
+	#post-list-container.list-mode .has-cover:first-child {
+		flex-direction: column-reverse !important;
+	}
+	#post-list-container.list-mode .has-cover:first-child .post-card-image {
+		position: relative !important;
+		inset: auto !important;
+		width: 100% !important;
+		aspect-ratio: 2.35 !important;
+		min-height: 0;
+		max-height: 22rem;
+		border-radius: 0 !important;
+	}
+	#post-list-container.list-mode .has-cover:first-child .post-card-content {
+		width: 100% !important;
+		height: auto;
+		padding: 1.6rem 2rem 1.7rem !important;
+	}
+	#post-list-container.list-mode .has-cover:first-child .post-card-title {
+		font-size: clamp(1.55rem, 2.1vw, 2rem) !important;
+	}
+}
+#post-container .custom-md {
+	font-size: clamp(1rem, 0.92rem + 0.18vw, 1.125rem);
+	line-height: 1.95;
+	letter-spacing: 0.022em;
+}
+#post-container .custom-md > p {
+	margin-block: 1.1em;
+	text-wrap: pretty;
+}
+#post-container .custom-md :is(h2, h3) {
+	font-family: var(--journal-serif);
+	line-height: 1.5;
+	text-wrap: balance;
+}
+#post-container .custom-md :is(pre, code, math, .katex) {
+	letter-spacing: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+	body.is-home .banner-home-text-overlay :is(.banner-title, .banner-subtitle, .banner-links),
+	#post-list-container .post-card-image img {
+		animation: none;
+		transition: none;
+	}
+	#post-list-container .post-card-image:hover img {
+		transform: none;
+	}
+}
