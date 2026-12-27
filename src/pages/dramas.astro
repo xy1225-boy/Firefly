@@ -259,8 +259,8 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 					if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
 				};
 				filter();
-				const selected = new URL(location.href).searchParams.get("book");
-				const book = books.find((entry) => entry.dataset.bookId === selected);
+				const requestedBookId = new URL(location.href).searchParams.get("book");
+				const book = books.find((entry) => entry.dataset.bookId === requestedBookId);
 				if (book) openBook(book);
 				this.observer = new ResizeObserver(() => {
 					if (Number(getComputedStyle(wall).getPropertyValue("--columns")) !== columns) arrange();
