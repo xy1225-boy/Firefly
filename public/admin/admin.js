@@ -586,6 +586,12 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 			t.setAttribute("aria-pressed", String(t === tab));
 			$("#" + t.dataset.panel).hidden = t !== tab;
 		}
+		if (tab.dataset.panel === "traffic") {
+			run(async () => {
+				const { initTraffic } = await import("./traffic.js?v=traffic1");
+				initTraffic();
+			});
+		}
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
 			run(async () => {
 				status("正在读取追剧书架…");
@@ -644,6 +650,8 @@ login.onsubmit = async (e) => {
 	});
 	if (github && location.hash.split("?")[0] === "#dramas")
 		$('[data-panel="dramas"]').click();
+	if (github && location.hash === "#traffic")
+		$('[data-panel="traffic"]').click();
 };
 $("#logout").onclick = () => {
 	if (unsaved() && !confirm("退出将丢失未保存的修改，确定退出？")) return;

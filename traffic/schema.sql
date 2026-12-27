@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS daily (
+ day TEXT PRIMARY KEY,
+ pv INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS visits (
+ id TEXT PRIMARY KEY,
+ stamp INTEGER NOT NULL,
+ path TEXT NOT NULL,
+ ip TEXT NOT NULL,
+ location TEXT NOT NULL,
+ client TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_time ON visits(stamp);
+CREATE TRIGGER IF NOT EXISTS count_visit AFTER INSERT ON visits
+BEGIN
+ INSERT INTO daily(day,pv) VALUES(date(NEW.stamp,'unixepoch','+8 hours'),1)
+ ON CONFLICT(day) DO UPDATE SET pv=pv+1;
+END;
