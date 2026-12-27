@@ -42,8 +42,8 @@ let postDirty = false,
 	media = [],
 	cover = "";
 let previewTimer;
-let shelf;
-const unsaved = () => postDirty || albumDirty || hasChanges() || shelf?.dirty;
+let shelf, life;
+const unsaved = () => postDirty || albumDirty || hasChanges() || life?.dirty || shelf?.dirty;
 function status(message, error = false) {
 	if (downloadUrl) URL.revokeObjectURL(downloadUrl);
 	downloadUrl = undefined;
@@ -636,9 +636,16 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 			t.setAttribute("aria-pressed", String(t === tab));
 			$("#" + t.dataset.panel).hidden = t !== tab;
 		}
+		if(tab.dataset.panel==="life"){
+			run(async()=>{
+				const { initLife }=await import("./life.js?v=life1");
+				life??=await initLife(github,{run,status,committed,upload,bindPicker,albums:mergedAlbums});
+				life.open();
+			});
+		} else life?.hide();
 		if (tab.dataset.panel === "traffic") {
 			run(async () => {
-				const { initTraffic } = await import("./traffic.js?v=studio1");
+				const { initTraffic } = await import("./traffic.js?v=life1");
 				closePrivatePanel = initTraffic(github);
 			});
 		}
@@ -706,6 +713,7 @@ login.onsubmit = async (e) => {
 	});
 	if (github && location.hash.split("?")[0] === "#dramas")
 		$('[data-panel="dramas"]').click();
+	if(github && location.hash==="#life") $('[data-panel="life"]').click();
 	if (github && location.hash === "#traffic")
 		$('[data-panel="traffic"]').click();
 	if (github && location.hash === "#messages")

@@ -49,7 +49,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/config/gallery/web-albums.json", "src/config/dramas.json", "src/config/studio.json"],
+      "includes": ["src/config/gallery/web-albums.json", "src/config/dramas.json", "src/config/studio.json", "src/config/life.json"],
       "json": { "formatter": { "expand": "always" } }
     },
     {

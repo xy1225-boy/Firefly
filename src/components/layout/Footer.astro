@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { profileConfig } from "@/config";
+import life from "@/config/life.json";
 import { url } from "@/utils/url-utils";
 
 const currentYear = new Date().getFullYear();
@@ -38,6 +39,10 @@ try {
 		<div class="transition text-50 text-sm text-center wrap">
 			<div class="mb-2">
 				{customFooterHtml && <div set:html={customFooterHtml} />}
+				<div id="keepsakes" data-features={JSON.stringify(life.enabled)}>
+					{life.enabled.magnet && <button type="button" class="spin-field" aria-label="磁矩彩蛋，移动指针或轻触改变方向" title="移动或轻触，让磁矩转动"></button>}
+					{life.enabled.seasons && <button type="button" class="underline" data-season>四季特效</button>}
+				</div>
 				<details class="mx-auto max-w-xl">
 					<summary class="cursor-pointer">访问统计与隐私</summary>
 					<p>本站统计页面浏览次数。启用后，访问时间、页面路径、脱敏 IP、网络大致位置和客户端类型仅供站长查看，明细保留 7 天后按小时清理，按日汇总的次数长期保留。尊重浏览器 DNT 和 GPC 设置。</p>

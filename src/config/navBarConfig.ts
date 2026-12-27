@@ -4,6 +4,8 @@ import {
 	type NavBarSearchConfig,
 	NavBarSearchMethod,
 } from "../types/navBarConfig";
+import life from "./life.json";
+import { visiblePages } from "./life-pages";
 
 // ============================================================================
 // 导航栏配置 - 根据顺序动态生成导航栏链接
@@ -36,6 +38,17 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
+	if (visiblePages.length)
+		links.push({
+			name: "生活",
+			url: "#",
+			icon: "material-symbols:explore",
+			children: visiblePages.map(([id, name, icon]) => ({
+				name,
+				icon,
+				url: `/life/${id}/`,
+			})),
+		});
 	//社交及其子菜单
 	links.push({
 		name: "社交",
@@ -47,6 +60,15 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 			// 留言
 			LinkPresets.Guestbook,
+			...(life.enabled.cards
+				? [
+						{
+							name: "电子明信片",
+							url: "/guestbook/#postcard",
+							icon: "material-symbols:mail",
+						},
+					]
+				: []),
 		],
 	});
 

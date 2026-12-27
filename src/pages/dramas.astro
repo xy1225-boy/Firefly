@@ -78,7 +78,7 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 						const cover = /^https:\/\//i.test(item.cover) ? item.cover : "";
 						return (
 							<button class="ds-book" data-kind={item.category} data-year={item.year || "unknown"} data-state={item.status}
-								data-favorite={String(item.favorite)} data-memory={item.memory} aria-haspopup="dialog">
+								data-book-id={item.id} data-favorite={String(item.favorite)} data-memory={item.memory} aria-haspopup="dialog">
 								<span class:list={["ds-cover", colors[index % colors.length]]}>
 									<span class="ds-print" aria-hidden="true">{title}</span>
 									{cover && <img src={cover} loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" />}
@@ -259,6 +259,9 @@ const colors = ["lake", "autumn", "jade", "dusk", "rose"];
 					if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
 				};
 				filter();
+				const selected = new URL(location.href).searchParams.get("book");
+				const book = books.find((entry) => entry.dataset.bookId === selected);
+				if (book) openBook(book);
 				this.observer = new ResizeObserver(() => {
 					if (Number(getComputedStyle(wall).getPropertyValue("--columns")) !== columns) arrange();
 				});

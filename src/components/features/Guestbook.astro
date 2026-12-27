@@ -1,6 +1,35 @@
+---
+import life from "@/config/life.json";
+import { getAlbumMedia, getGalleryAlbums } from "@/utils/gallery-utils";
+
+const cards = life.enabled.cards
+	? getGalleryAlbums()
+			.filter((a) => !a.password && !a.requiresLocalAuth)
+			.flatMap((a) => {
+				const photos = getAlbumMedia(a)
+					.items.map((i) => i.photo)
+					.filter((p): p is string => !!p);
+				return photos
+					.filter((_, i) => i % Math.max(1, Math.ceil(photos.length / 6)) === 0)
+					.map((photo, i) => ({
+						src: photo,
+						title: `${a.name} · ${i + 1}`,
+						code: `${a.id}/${photo.split("/").pop()}`,
+					}));
+			})
+	: [];
+---
 <guest-book>
   <form class="card-base" method="post">
     <h3>写下留言</h3>
+    {cards.length>0&&<fieldset id="postcard">
+      <legend>寄一张电子明信片 · 可选</legend>
+      <div class="card-strip">
+      <label><input type="radio" name="card" value="" checked/><span>普通留言</span></label>
+      {cards.map(card=><label><input type="radio" name="card" value={card.code}/><img src={card.src} loading="lazy" alt={card.title}/><span>{card.title}</span></label>)}
+      </div>
+      <img class="selected" hidden alt="明信片预览" />
+    </fieldset>}
     <div class="pair">
       <label>昵称（必填）<input name="nickname" required maxlength="32" autocomplete="nickname" placeholder="怎么称呼你？" /></label>
       <label>邮箱（必填，不公开）<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" /></label>
@@ -28,6 +57,13 @@
       const submit = form.querySelector("button")!;
       const status = form.querySelector("span")!;
       const list = this.querySelector(".entries")!;
+      const cards = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="card"]'));
+      const preview = form.querySelector<HTMLImageElement>('.selected');
+      for(const option of cards)option.onchange=()=>{
+        if(!preview)return;
+        preview.hidden=!option.value;
+        if(option.value)preview.src=option.parentElement!.querySelector("img")!.src;
+      };
       const notice = this.querySelector("section p")!;
       const more = this.querySelector<HTMLButtonElement>("section button")!;
       let next: number | null = null;
@@ -45,7 +81,13 @@
             const text = document.createElement("p");
             name.textContent = item.nickname;
             time.textContent = new Date(item.created * 1000).toLocaleString("zh-CN");
-            text.textContent = item.message;
+            const match = /^【明信片 · ([^】\n]+)】\n/.exec(item.message);
+            const picture = match && cards.find(c=>c.value===match[1])?.parentElement?.querySelector("img");
+            if(picture){
+              entry.className="postal";
+              entry.append(picture.cloneNode(true));
+            }
+            text.textContent = picture&&match ? item.message.slice(match[0].length) : item.message;
             entry.append(name, time, text);
             list.append(entry);
           }
@@ -73,12 +115,13 @@
           status.textContent = "请填写昵称、有效邮箱和留言内容。";
           return;
         }
+        if(data.card&&String(data.message).length+String(data.card).length+12>1000){status.textContent="明信片内容过长，请缩短一些。";return}
         submit.disabled = true;
         status.textContent = "正在提交…";
         try {
           const response = await fetch(endpoint, {
             method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(data), signal: AbortSignal.timeout(20000),
+            body: JSON.stringify({...data,message:data.card?"【明信片 · "+data.card+"】\n"+data.message:data.message}), signal: AbortSignal.timeout(20000),
           });
           if (response.status === 429) {
             status.textContent = "请勿重复留言，稍后再试。";
@@ -86,7 +129,7 @@
             status.textContent = "请检查昵称、邮箱和留言内容。";
           } else if (response.ok) {
             status.textContent = "留言已收到，审核后会显示在这里。";
-            if (JSON.stringify(Object.fromEntries(new FormData(form))) === JSON.stringify(data)) form.reset();
+            if (JSON.stringify(Object.fromEntries(new FormData(form))) === JSON.stringify(data)) { form.reset(); if(preview) preview.hidden=true; }
           } else throw new Error();
         } catch {
           status.textContent = "未能确认提交结果，内容已保留，请稍后再试。";
@@ -100,6 +143,15 @@
 </script>
 
 <style>
+  fieldset { min-width:0; }
+  .card-strip { display:flex;gap:10px;overflow:auto;padding:10px 2px; }
+  .card-strip label { flex:0 0 120px; position:relative; padding:5px; text-align:center; background:var(--btn-regular-bg);border-radius:10px;align-items:center;font-size:12px;cursor:pointer }
+  .card-strip label:has(:checked),.card-strip label:focus-within {outline:2px solid var(--primary)}
+  .card-strip input { position:absolute;opacity:0;inset:0;height:100%;cursor:pointer; }
+  .card-strip img { height:74px;width:100%;object-fit:cover;border-radius:6px; }
+  .selected,.entries :global(.postal img){width:100%;border-radius:12px;max-height:340px;object-fit:cover;margin:8px 0 14px}
+  .entries :global(.postal){margin-bottom:15px;padding:18px;background:var(--btn-regular-bg);border-radius:14px}
+
   guest-book { display: grid; gap: 1rem; color: var(--content-meta); }
   form, section { padding: clamp(1.2rem, 4vw, 2.25rem); display: grid; gap: 1rem; min-width: 0; }
   h3 { font-size: 1.2rem; font-weight: 650; color: var(--primary); }

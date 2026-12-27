@@ -6,7 +6,9 @@ import worker from "./worker.js";
 
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+db.exec(readFileSync(new URL("./capsules.sql",import.meta.url),"utf8"));
 const env = {
+	STUDIO_KEY:randomBytes(32).toString("hex"),
 	GUESTBOOK_KEY: randomBytes(32).toString("hex"),
 	DB: {
 		prepare(sql) {
@@ -27,7 +29,7 @@ function call(path, data, auth = false, origin = site) {
 		"Content-Type": "application/json",
 		"Content-Length": String(Buffer.byteLength(body || "")),
 	};
-	if (auth) headers.Authorization = "Bearer " + env.GUESTBOOK_KEY;
+	if (auth) headers.Authorization = "Bearer " + (auth==="studio"?env.STUDIO_KEY:env.GUESTBOOK_KEY);
 	return worker.fetch(new Request("https://guestbook.xusun.eu.cc" + path, {
 		method: body ? "POST" : "GET", headers, body,
 	}), env);
@@ -57,4 +59,14 @@ await worker.scheduled(null,env);
 assert.equal(db.prepare("SELECT count(*) AS n FROM messages WHERE email<>'' OR ip<>'' OR bucket<>''").get().n,0);
 await manage({id, action:"delete"});
 assert.equal(db.prepare("SELECT count(*) AS n FROM messages").get().n,2);
+const capsule=(data)=>call("/manage?capsules=1",data,"studio");
+assert.equal((await call("/manage?capsules=1",undefined,true)).status,401);
+assert.equal((await capsule({title:"信",letter:"秘密",opens:"2000-01-01"})).status,400);
+assert.equal((await capsule({title:"信",letter:"秘密",opens:"2099-01-01"})).status,201);
+assert.equal((await (await capsule()).json()).items[0].letter,null);
+db.exec("UPDATE capsules SET opens='2000-01-01'");
+assert.equal((await (await capsule()).json()).items[0].letter,"秘密");
+await capsule({id:1,action:"delete"});
+assert.equal((await (await capsule()).json()).items.length,0);
+console.log("PASS capsule access, seal, unlock and deletion");
 console.log("PASS validation, moderation, private fields, rate limits, cleanup and deletion");

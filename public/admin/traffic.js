@@ -28,6 +28,27 @@ function plot(series) {
 	root.scrollLeft = root.scrollWidth;
 }
 
+async function visitorMap(data,signal){
+ const response=await fetch("./regions.json",{signal});
+ const regions=await response.json();
+ const config=await fetch("./life-options.json",{signal,cache:"no-store"}).then(r=>r.json());
+ if(signal.aborted||!config.enabled.visitors)return;
+ el("world").hidden=false;
+ const map=el("map"),places=el("places");
+ map.replaceChildren();places.replaceChildren();
+ const names=new Intl.DisplayNames(["zh-CN"],{type:"region"});
+ for(const {code,views} of data.countries||[]){
+ if(!/^[A-Z]{2}$/.test(code))continue;
+ const label=(names.of(code)||code)+" · "+views;
+ const tag=document.createElement("span");tag.textContent=label;places.append(tag);
+ if(!regions[code])continue;
+ const [lng,lat]=regions[code],dot=document.createElement("i");
+ dot.style.left=(lng+180)/3.6+"%";dot.style.top=(90-lat)/1.8+"%";
+ dot.style.width=Math.min(36,9+Math.sqrt(views)*2)+"px";dot.title=label;
+ map.append(dot);
+ }
+ if(!places.childElementCount)places.textContent="还没有可定位的访问记录。";
+}
 function show(data) {
 	el("today").textContent = number(data.today);
 	el("total").textContent = number(data.total);
@@ -53,6 +74,7 @@ export function initTraffic(github) {
 		controller?.abort();
 		data = null;
 		el("report").hidden = true;
+		el("world").hidden=true; el("map").replaceChildren();el("places").replaceChildren();
 		for (const id of ["rows", "chart", "today", "total", "status", "note"])
 			el(id).replaceChildren();
 	}
@@ -75,6 +97,7 @@ export function initTraffic(github) {
 			if (signal.aborted) return;
 			data = value;
 			show(data);
+			visitorMap(data, signal).catch(()=>{if(!signal.aborted)el("world").hidden=true;});
 			el("status").textContent =
 				"更新于 " +
 				data.updated +

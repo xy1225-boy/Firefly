@@ -11,8 +11,8 @@
 		/>
 		<title>晓阳 · 创作空间</title>
 		<link rel="icon" href="./xuyang-sun.svg" type="image/svg+xml" />
-		<link rel="stylesheet" href="./admin.css?v=studio1" />
-		<script type="module" src="./admin.js?v=studio1"></script>
+		<link rel="stylesheet" href="./admin.css?v=life1" />
+		<script type="module" src="./admin.js?v=life1"></script>
 	</head>
 	<body>
 		<header>
@@ -27,6 +27,7 @@
 					><button data-panel="home" aria-pressed="false">主页</button
 					><button data-panel="about" aria-pressed="false">关于我</button>
 					<button data-panel="traffic" aria-pressed="false">访问统计</button>
+					<button data-panel="life" aria-pressed="false">生活手记</button>
 					<button data-panel="messages" aria-pressed="false">留言管理</button>
 				</nav>
 				<button id="logout" hidden>退出</button>
@@ -244,6 +245,7 @@
 						</div>
 					</form>
 				</section>
+				<section id="life" hidden></section>
 				<section id="messages" hidden>
 					<h1>留言管理</h1>
 					<div id="message-tools">
@@ -278,6 +280,10 @@
 							<div id="traffic-chart"></div>
 						</div>
 						<div class="card">
+							<div id="traffic-world" hidden>
+								<h2>访客地图</h2><small>近 7 天 · 按网络出口所在国家或地区汇总浏览量，点位为区域示意。</small>
+								<div id="traffic-map"></div><div id="traffic-places"></div>
+							</div>
 							<h2>最近访问</h2>
 							<small id="traffic-note"></small>
 							<div class="traffic-scroll"><table>

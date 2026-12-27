@@ -1019,3 +1019,23 @@ summary {
 	background: var(--green);
 	color: var(--paper);
 }
+#life .card{padding:clamp(14px,2vw,26px);margin:12px 0}
+#life .life-tabs,#life .life-item,#life .life-photos,#traffic-places{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#life .life-tabs{margin:18px 0}
+#life .life-tabs [aria-pressed=true]{background:var(--green);color:var(--paper)}
+#life form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#life form .full{grid-column:1/-1}
+#life .life-check{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:12px;background:var(--soft)}
+#life .life-check input{width:20px;height:20px;accent-color:var(--green)}
+#life .life-item strong{margin-right:auto;overflow-wrap:anywhere}
+#life p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+#life summary{cursor:pointer;color:var(--green);margin:12px 0}
+#life .life-photos img{width:70px;height:64px;display:block;object-fit:cover;border-radius:8px}
+#life form label{min-width:0}
+#life textarea{min-height:115px;height:auto}
+#life form select{max-width:100%;min-width:0}
+#traffic-map{position:relative;aspect-ratio:2;background:#e5f0f0 url('./land.svg') center/100% 100%;border-radius:12px;overflow:hidden;margin:12px 0}
+#traffic-map i{position:absolute;display:block;border-radius:50%;aspect-ratio:1;background:#bc4e20b0;border:1px solid white;transform:translate(-50%,-50%)}
+#traffic-places{margin-bottom:28px}
+#traffic-places span{background:var(--soft);padding:6px 11px;border-radius:50px;font-size:.86rem}
+@media(max-width:640px){#life form{grid-template-columns:1fr}#life .life-tabs button{font-size:.88rem;padding:9px 12px}}

@@ -118,7 +118,7 @@ export default {
 			return reply();
 		}
 		if (!allowed(request, env)) return reply(401);
-		const [totals, days, rows] = await env.DB.batch([
+		const [totals, days, rows, countries] = await env.DB.batch([
 			env.DB.prepare(
 				"SELECT COALESCE(SUM(pv),0) AS total, MIN(day) AS start FROM daily",
 			),
@@ -128,6 +128,7 @@ export default {
 			env.DB.prepare(
 				"SELECT stamp,ip,location,client,path FROM visits WHERE stamp>? ORDER BY stamp DESC LIMIT 100",
 			).bind(now - 7 * day),
+			env.DB.prepare("SELECT substr(location,1,2) AS code,count(*) AS views FROM visits WHERE stamp>? AND location GLOB '[A-Z][A-Z]*' GROUP BY code ORDER BY views DESC").bind(now - 7 * day),
 		]);
 		const counts = new Map(days.results.map((d) => [d.day, d.pv]));
 		const series = Array.from({ length: 30 }, (_, i) => {
@@ -137,6 +138,7 @@ export default {
 		return Response.json(
 			{
 				...totals.results[0],
+				countries: countries.results,
 				today: series.at(-1).pv,
 				updated: local(now),
 				series,

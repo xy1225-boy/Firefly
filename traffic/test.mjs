@@ -84,6 +84,7 @@ try {
 	assert.equal(data.recent[0].ip, "2001:db8::/32");
 	assert.equal(data.recent[1].ip, "192.0.2.*");
 	assert.equal(data.recent[1].location, "JP · Tokyo");
+	assert(data.countries.some((r) => r.code==="JP" && r.views>0));
 	assert.equal(data.recent[1].client, "Windows · Chrome");
 	now += 8 * 86400000;
 	await worker.scheduled({ scheduledTime: now }, env);

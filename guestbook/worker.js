@@ -36,6 +36,13 @@ export default {
 			return reply(401);
 		const db = env.DB;
 		const now = Math.floor(Date.now() / 1000);
+		const capsules = manage && url.searchParams.has("capsules");
+		const today = new Date((now + 28800) * 1000).toISOString().slice(0,10);
+		if (capsules && !authorized(request, env.STUDIO_KEY)) return reply(401);
+		if (capsules && request.method === "GET") {
+			const {results} = await db.prepare("SELECT id,title,created,opens,CASE WHEN opens<=? THEN letter ELSE NULL END AS letter FROM capsules ORDER BY opens,id").bind(today).all();
+			return reply(200,{items:results,today});
+		}
 		if (request.method === "GET") {
 			const before = Number(url.searchParams.get("before") ?? Number.MAX_SAFE_INTEGER);
 			if (!Number.isSafeInteger(before) || before < 1) return reply(400);
@@ -51,6 +58,17 @@ export default {
 		if (Number(request.headers.get("Content-Length") ?? Infinity) > 8192) return reply(413);
 		const body = await request.json().catch(() => null);
 		if (!body) return reply(400);
+		if (capsules) {
+			if (body.action === "delete" && Number.isSafeInteger(body.id)) {
+				await db.prepare("DELETE FROM capsules WHERE id=?").bind(body.id).run();
+				return reply(200);
+			}
+			const title=clean(body.title),letter=clean(body.letter),opens=clean(body.opens);
+			if(!title||title.length>70||!letter||letter.length>1600||!/^20\d\d-\d\d-\d\d$/.test(opens)||opens<=today||
+				!Number.isFinite(Date.parse(opens))||new Date(opens).toISOString().slice(0,10)!==opens)return reply(400);
+			await db.prepare("INSERT INTO capsules(title,letter,opens,created) VALUES(?,?,?,?)").bind(title,letter,opens,now).run();
+			return reply(201);
+		}
 		if (manage) {
 			if (!Number.isSafeInteger(body.id) || body.id < 1) return reply(400);
 			if (body.action === "delete") {

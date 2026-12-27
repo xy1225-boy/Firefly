@@ -1,0 +1,67 @@
+---
+import dramas from "@/config/dramas.json";
+import life from "@/config/life.json";
+import { visiblePages } from "@/config/life-pages";
+import settings from "@/config/studio.json";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { getAlbumMedia, getGalleryAlbums } from "@/utils/gallery-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+export function getStaticPaths() {
+	return visiblePages.map(([view, title]) => ({
+		params: { view },
+		props: { title },
+	}));
+}
+const { title } = Astro.props;
+const view = Astro.params.view;
+const albums = getGalleryAlbums()
+	.filter((a) => !a.password && !a.requiresLocalAuth)
+	.map((a) => {
+		const media = getAlbumMedia(a);
+		return {
+			id: a.id,
+			title: a.name,
+			photo: media.cover || media.items.find((i) => i.photo)?.photo,
+			date: a.date,
+			text: a.description,
+			album: a.id,
+		};
+	});
+const posts =
+	view === "wander"
+		? (await getSortedPostsList())
+				.filter((p) => !p.data.draft)
+				.map((p) => ({ title: p.data.title, post: getPostUrlBySlug(p.id) }))
+		: [];
+const data = {
+	view,
+	albums,
+	posts,
+	records: (life.records as { kind: string }[]).filter(
+		(x) => x.kind === String(view),
+	),
+	tracks:
+		view === "songs"
+			? settings.music.playlist.map(({ name, artist, cover, url }) => ({
+					name,
+					artist,
+					cover,
+					url,
+				}))
+			: [],
+	dramas:
+		view === "wander"
+			? dramas.map(({ id, title, cover }) => ({ id, title, photo: cover }))
+			: [],
+};
+---
+<MainGridLayout title={title} description={title}>
+  <div class="card-base memory">
+    <div class="folio"><span>晓阳的生活手记</span><span>✳</span></div>
+    <h1>{title}</h1>
+    <nav aria-label="生活手记">{visiblePages.map(([id,name])=><a href={"/life/"+id+"/"} aria-current={id===view?"page":undefined}>{name}</a>)}</nav>
+    <life-pages data-json={JSON.stringify(data)}></life-pages>
+  </div>
+</MainGridLayout>

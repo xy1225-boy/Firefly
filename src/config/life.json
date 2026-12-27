@@ -1,0 +1,43 @@
+{
+	"enabled": {
+		"map": true,
+		"wishes": true,
+		"moments": true,
+		"stories": true,
+		"songs": true,
+		"wander": true,
+		"cards": true,
+		"seasons": true,
+		"magnet": true,
+		"reading": true,
+		"visitors": true,
+		"capsules": true
+	},
+	"records": [
+		{
+			"id": "hangzhou",
+			"kind": "map",
+			"title": "杭州",
+			"province": "浙江",
+			"country": "中国",
+			"lat": 30.27,
+			"lng": 120.16,
+			"date": "2026-11-27",
+			"album": "hangzhou-autumn",
+			"post": "/posts/hangzhou-autumn-lake-reunion/",
+			"text": "杭州秋日随拍，把路上的风景慢慢收进相册。"
+		},
+		{
+			"id": "nanjing",
+			"kind": "map",
+			"title": "南京",
+			"province": "江苏",
+			"country": "中国",
+			"lat": 32.06,
+			"lng": 118.8,
+			"date": "2026-07-16",
+			"album": "nanjing",
+			"text": ""
+		}
+	]
+}
