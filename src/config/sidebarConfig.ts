@@ -1,5 +1,5 @@
-import settings from "./studio.json";
 import type { SidebarLayoutConfig } from "../types/sidebarConfig";
+import settings from "./studio.json";
 
 /**
  * 侧边栏布局配置

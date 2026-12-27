@@ -1,5 +1,5 @@
-import settings from "./studio.json";
 import type { MusicPlayerConfig } from "../types/musicConfig";
+import settings from "./studio.json";
 
 // 音乐播放器配置
 export const musicPlayerConfig: MusicPlayerConfig = {

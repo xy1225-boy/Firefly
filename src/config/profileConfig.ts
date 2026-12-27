@@ -1,5 +1,5 @@
-import settings from "./studio.json";
 import type { ProfileConfig } from "../types/profileConfig";
+import settings from "./studio.json";
 
 export const profileConfig: ProfileConfig = {
 	name: settings.home.name,

@@ -87,8 +87,9 @@ body.is-home .banner-links .banner-link:hover {
 	align-items: center;
 	gap: 0.75rem;
 	margin-right: auto;
-	font: 700 1.35rem/1.4 var(--journal-serif);
-	letter-spacing: 0.07em;
+	font-size: 1.35rem;
+	font-weight: 700;
+	line-height: 1.4;
 }
 .journal-index svg,
 .journal-index span {
@@ -137,11 +138,8 @@ body.is-home .banner-links .banner-link:hover {
 	box-shadow: 0 4px 16px rgb(13 51 39 / 4%), inset 0 0 0 1px var(--line-divider);
 }
 #post-list-container .post-card-title {
-	font-family: var(--journal-serif);
 	color: var(--journal-ink);
 	text-wrap: pretty;
-	letter-spacing: 0.012em;
-	line-height: 1.45 !important;
 }
 #post-list-container .post-card-title:hover,
 #post-list-container .post-card-title:focus-visible {
@@ -168,28 +166,6 @@ body.is-home .banner-links .banner-link:hover {
 }
 #post-list-container .post-card-image:hover img {
 	transform: scale(1.035);
-}
-@media (min-width: 768px) {
-	#post-list-container.list-mode .has-cover:first-child {
-		flex-direction: column-reverse !important;
-	}
-	#post-list-container.list-mode .has-cover:first-child .post-card-image {
-		position: relative !important;
-		inset: auto !important;
-		width: 100% !important;
-		aspect-ratio: 2.35 !important;
-		min-height: 0;
-		max-height: 22rem;
-		border-radius: 0 !important;
-	}
-	#post-list-container.list-mode .has-cover:first-child .post-card-content {
-		width: 100% !important;
-		height: auto;
-		padding: 1.6rem 2rem 1.7rem !important;
-	}
-	#post-list-container.list-mode .has-cover:first-child .post-card-title {
-		font-size: clamp(1.55rem, 2.1vw, 2rem) !important;
-	}
 }
 #post-container .custom-md {
 	font-size: clamp(1rem, 0.92rem + 0.18vw, 1.125rem);

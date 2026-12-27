@@ -1,5 +1,5 @@
-import settings from "./studio.json";
 import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
+import settings from "./studio.json";
 
 export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 覆盖透明，"none" 纯色背景无壁纸

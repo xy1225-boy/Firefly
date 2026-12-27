@@ -1,7 +1,7 @@
 ---
-import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import records from "@/config/dramas.json";
 import categories from "@/config/dramaCategories.json";
+import records from "@/config/dramas.json";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import "@/styles/pages/dramas.css";
 
 interface Drama {
@@ -18,7 +18,10 @@ interface Drama {
 
 const dramas = (records as Drama[]).map((item) => ({
 	...item,
-	category: item.category && categories.includes(item.category) ? item.category : "其他",
+	category:
+		item.category && categories.includes(item.category)
+			? item.category
+			: "其他",
 }));
 const groups = categories.map((name) => ({
 	name,

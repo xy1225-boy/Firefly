@@ -3,7 +3,9 @@ import WidgetLayout from "@/components/common/WidgetLayout.astro";
 
 import settings from "@/config/studio.json";
 
-const holidays = [...settings.calendar.holidays].sort((a,b) => a.date.localeCompare(b.date));
+const holidays = [...settings.calendar.holidays].sort((a, b) =>
+	a.date.localeCompare(b.date),
+);
 ---
 
 <WidgetLayout id="holiday-countdown" name="节假日倒计时">
