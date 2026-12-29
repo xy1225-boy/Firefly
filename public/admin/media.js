@@ -1,4 +1,4 @@
-import { imageHost } from "./github.js";
+import { imageHost } from "./github.js?v=read1";
 
 /** Keep a real file control under the user's tap, including on mobile WebViews. */
 export function bindPicker(

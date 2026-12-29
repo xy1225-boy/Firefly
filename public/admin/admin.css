@@ -1039,3 +1039,13 @@ summary {
 #traffic-places{margin-bottom:28px}
 #traffic-places span{background:var(--soft);padding:6px 11px;border-radius:50px;font-size:.86rem}
 @media(max-width:640px){#life form{grid-template-columns:1fr}#life .life-tabs button{font-size:.88rem;padding:9px 12px}}
+
+@media (max-width: 850px) {
+	main input:not([type="checkbox"]):not([type="radio"]), main select, main textarea {
+		font-size: 16px;
+	}
+	.pane textarea, .pane article {
+		padding: 16px;
+		line-height: 1.85;
+	}
+}

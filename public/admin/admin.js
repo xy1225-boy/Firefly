@@ -1,15 +1,15 @@
-import { initStudio, hasChanges } from "./studio.js?v=mobile3";
-import { linkedFiles, saveArticle, stageFiles } from "./attachments.js?v=attach1";
-import { GitHub, images, owner } from "./github.js?v=studio1";
-import { bindPicker, onSelection, upload } from "./media.js?v=mobile3";
-import { clearRecovery, showRecovery, transfer } from "./queue.js?v=fast1";
+import { initStudio, hasChanges, readStudio } from "./studio.js?v=read1";
+import { linkedFiles, saveArticle, stageFiles } from "./attachments.js?v=read1";
+import { GitHub, images, owner } from "./github.js?v=read1";
+import { bindPicker, onSelection, upload } from "./media.js?v=read1";
+import { clearRecovery, showRecovery, transfer } from "./queue.js?v=read1";
 import {
 	imageURL,
 	readArticle,
 	renderPreview,
 	serialize,
 	tags,
-} from "./writing.js?v=attach1";
+} from "./writing.js?v=read1";
 
 const $ = (s) => document.querySelector(s);
 const article = $("#article"),
@@ -165,10 +165,13 @@ function loadPost(file) {
 	postDirty = false;
 	updatePreview();
 }
-article.oninput = () => {
+article.oninput = (event) => {
 	postDirty = true;
-	updatePreview();
+	if (!event.isComposing && ["body", "title", "image"].includes(event.target.name))
+		updatePreview();
 };
+body.addEventListener("compositionend", updatePreview);
+field(article, "title").addEventListener("compositionend", updatePreview);
 postPicker.onchange = () => {
 	const filename = postPicker.value;
 	const previous = editing?.filename ?? "";
@@ -658,15 +661,14 @@ for (const tab of document.querySelectorAll("[data-panel]")) {
 		if (tab.dataset.panel === "dramas" && !shelf?.ready) {
 			run(async () => {
 				status("正在读取追剧书架…");
-				const { initShelf } = await import("./dramas.js?v=mobile3");
+				const { initShelf } = await import("./dramas.js?v=read1");
 				shelf ??= initShelf(github, { run, status, committed, upload });
 				await shelf.load();
 			});
 		}
 	};
 }
-login.onsubmit = async (e) => {
-	e.preventDefault();
+export async function connect() {
 	const token = field(login, "token").value.trim();
 	login.reset();
 	if (!token.startsWith("github_pat_"))
@@ -678,13 +680,14 @@ login.onsubmit = async (e) => {
 			const user = await candidate.request("/user");
 			if (user.login.toLowerCase() !== owner)
 				throw new Error("请使用博客所属账号的令牌。");
-			const [posts, file, response] = await Promise.all([
+			const [posts, file, response, settings] = await Promise.all([
 				candidate.contents(postsPath),
 				candidate.contents(albumsPath),
 				fetch("./album-options.json", {
 					cache: "no-store",
 					signal: AbortSignal.timeout(30000),
 				}),
+				readStudio(candidate),
 				candidate.repo(images, ""),
 			]);
 			if (!response.ok) throw new Error("无法读取公开相册，请检查网站构建。");
@@ -701,7 +704,7 @@ login.onsubmit = async (e) => {
 			);
 			loadAlbum();
 			loadPost();
-			await initStudio(candidate, { run, status, committed });
+			initStudio(candidate, { run, status, committed }, settings);
 			github = candidate;
 			$("#sign-in").hidden = true;
 			for (const el of ["#workspace", "#tabs", "#logout"]) $(el).hidden = false;
@@ -718,7 +721,7 @@ login.onsubmit = async (e) => {
 		$('[data-panel="traffic"]').click();
 	if (github && location.hash === "#messages")
 		$('[data-panel="messages"]').click();
-};
+}
 $("#logout").onclick = () => {
 	if (unsaved() && !confirm("退出将丢失未保存的修改，确定退出？")) return;
 	clearPrivatePanel();
@@ -728,14 +731,3 @@ $("#logout").onclick = () => {
 	albumDirty = false;
 	location.reload();
 };
-if (
-	window.self !== window.top ||
-	!window.isSecureContext ||
-	location.protocol === "file:"
-) {
-	$("#startup").textContent =
-		"请在独立标签页通过 HTTPS 或 localhost 打开后台。";
-} else {
-	$("#startup").hidden = true;
-	login.hidden = false;
-}

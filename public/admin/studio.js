@@ -1,6 +1,6 @@
-import { bindPicker, blobAsset, upload } from "./media.js?v=mobile3";
-import { blog, blogBranch, owner } from "./github.js";
-import { renderPreview } from "./writing.js";
+import { bindPicker, blobAsset, upload } from "./media.js?v=read1";
+import { blog, blogBranch, owner } from "./github.js?v=read1";
+import { renderPreview } from "./writing.js?v=read1";
 
 const $ = (s) => document.querySelector(s);
 const control = (root, name) => root.querySelector('[name="' + name + '"]');
@@ -59,6 +59,8 @@ function asset(value) {
 	return safe(value);
 }
 function preview(img, value) {
+	img.loading = "lazy";
+	img.decoding = "async";
 	img.removeAttribute("src");
 	try {
 		if (value) img.src = asset(value);
@@ -76,11 +78,11 @@ function input(label, value, type = "text") {
 	return wrapper;
 }
 
-export async function initStudio(github, { run, status, committed }) {
-	const [file, page] = await Promise.all([
-		github.contents(path),
-		github.contents(aboutPath),
-	]);
+export function readStudio(github) {
+	return Promise.all([github.contents(path), github.contents(aboutPath)]);
+}
+
+export function initStudio(github, { run, status, committed }, [file, page]) {
 	let data = JSON.parse(file.text),
 		sha = file.sha,
 		aboutSha = page.sha;

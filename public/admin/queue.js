@@ -1,5 +1,5 @@
-import { imageHost } from "./github.js";
-import { prepare } from "./media.js?v=mobile3";
+import { imageHost } from "./github.js?v=read1";
+import { prepare } from "./media.js?v=read1";
 
 const $ = (s) => document.querySelector(s);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

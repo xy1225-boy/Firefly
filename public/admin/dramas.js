@@ -1,4 +1,4 @@
-import { bindPicker } from "./media.js?v=mobile3";
+import { bindPicker } from "./media.js?v=read1";
 const path = "src/config/dramas.json";
 const categoriesPath = "src/config/dramaCategories.json";
 const $ = (id) => document.getElementById("drama-" + id);

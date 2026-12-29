@@ -194,3 +194,36 @@ body.is-home .banner-links .banner-link:hover {
 		transform: none;
 	}
 }
+
+/* 只调整随笔正文，保留主题字体和沉浸阅读设置。 */
+#post-container .markdown-content {
+	line-height: 1.9;
+	overflow-wrap: anywhere;
+}
+#post-container .markdown-content > p {
+	margin-block: 1em;
+	text-wrap: pretty;
+}
+#post-container .markdown-content :is(h2, h3, h4) {
+	line-height: 1.5;
+	text-wrap: balance;
+	scroll-margin-block-start: 6rem;
+}
+#post-container .markdown-content img {
+	max-width: 100%;
+	height: auto;
+}
+@media (max-width: 640px) {
+	#post-container {
+		padding-inline: 1rem;
+	}
+	#post-container .markdown-content {
+		font-size: 1.125rem;
+	}
+}
+@media (min-width: 1024px) {
+	#post-container .markdown-content {
+		max-width: 46em;
+		margin-inline: auto;
+	}
+}

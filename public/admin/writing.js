@@ -1,5 +1,5 @@
 import { marked, parseDocument } from "./editor-lib.js";
-import { blog, blogBranch, owner } from "./github.js";
+import { blog, blogBranch, owner } from "./github.js?v=read1";
 
 const keys = ["title", "published", "category", "tags", "description", "image"];
 export function readArticle(source) {

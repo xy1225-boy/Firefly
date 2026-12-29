@@ -1,4 +1,4 @@
-import { base64, blog, blogBranch } from "./github.js?v=fast1";
+import { base64, blog, blogBranch } from "./github.js?v=read1";
 
 const MB = 1024 * 1024;
 const formats = new Set(
